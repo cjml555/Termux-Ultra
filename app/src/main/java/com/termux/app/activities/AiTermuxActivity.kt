@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.runtime.*
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,7 +109,7 @@ class AiTermuxActivity : FragmentActivity() {
     override fun onPause() {
         super.onPause()
         val vm: AiTermuxViewModel by viewModels()
-        AiTermuxPrefs.saveChatHistory(this, vm.messages.toList())
+        AiTermuxPrefs.saveChatHistory(this, vm.messages.toOpenAiMessages())
     }
 
     /** 检查并处理从主页返回的 Agent 二次确认结果 */
@@ -149,9 +150,29 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
     var isStreaming by mutableStateOf(false)
         private set
 
+    /** 当provider为local时，允许用户切换使用本地还是在线模型 */
+    var useLocalModel by mutableStateOf(true)
+        private set
+
+    fun toggleLocalModel() {
+        useLocalModel = !useLocalModel
+    }
+
+    fun updateLocalModelSelection(useLocal: Boolean) {
+        useLocalModel = useLocal
+    }
+
+    /** 是否显示模型切换开关（仅当provider为local且配置了备用在线模型时） */
+    fun shouldShowModelSwitch(): Boolean {
+        val ctx = getApplication<android.app.Application>()
+        return config.providerConfig.provider == "local" 
+            && AiTermuxPrefs.isFallbackOnlineEnabled(ctx)
+            && AiTermuxPrefs.isFallbackOnlineConfigReady(ctx)
+    }
+
     private var cancelled = false
 
-    private val autoExecSkills: Set<SkillType> by lazy {
+    private val autoExecSkills: Set<String> by lazy {
         AiTermuxPrefs.getAutoExecSkills(getApplication())
     }
 
@@ -198,12 +219,12 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 ))
             }
         }
-        AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+        AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
     }
 
     init {
         val history = AiTermuxPrefs.getChatHistory(app)
-        messages.addAll(history)
+        messages.addAll(history.toChatMessages())
         val ctx = getApplication<android.app.Application>()
         val intent = Intent(ctx, TermuxService::class.java)
         ctx.bindService(intent, serviceConn, Context.BIND_AUTO_CREATE)
@@ -256,7 +277,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                         errorMessage = "操作失败: ${e.message ?: "未知错误"}"
                     ))
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
             }
         }
     }
@@ -266,7 +287,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
         if (text.isBlank()) return
         val userMsg = ChatMessage(role = "user", content = text)
         synchronized(messages) { messages.add(userMsg) }
-        AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+        AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
         runInScope {
             isLoading = true
@@ -274,7 +295,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 processUserMessage(ctx, text)
             } finally {
                 isLoading = false
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
             }
         }
     }
@@ -294,7 +315,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
         }
         val userMsg = ChatMessage(role = "user", content = "[用户回答] ${card.askQuestion}\n回答：$answer")
         synchronized(messages) { messages.add(userMsg) }
-        AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+        AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
         runInScope {
             isLoading = true
@@ -302,7 +323,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 processAiTurn(ctx, "[用户回答] ${card.askQuestion}\n回答：$answer")
             } finally {
                 isLoading = false
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
             }
         }
     }
@@ -365,7 +386,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 skillCard = card.copy(status = SkillStatus.RUNNING, title = "等待二次确认…")
             )
         }
-        AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+        AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
         // 跳转到主页进行二次确认
         val intent = Intent(ctx, com.termux.app.MainActivity::class.java)
@@ -392,7 +413,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 skillCard = card.copy(status = SkillStatus.RUNNING, title = "正在执行…")
             )
         }
-        AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+        AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
         runInScope {
             isLoading = true
@@ -418,13 +439,13 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                         )
                     }
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                 continueAfterSkill(ctx, resultCard, result.message)
             } finally {
                 // 恢复风险确认标志
                 RiskConfirmManager.setSkipRiskCheck(false)
                 isLoading = false
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
             }
         }
     }
@@ -448,7 +469,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 )
             )
         }
-        AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+        AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
         runInScope {
             isLoading = true
@@ -456,7 +477,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 processAiTurn(ctx, "[用户在二次确认中拒绝了危险操作] ${card.dangerousAction ?: card.title}，用户选择不执行。")
             } finally {
                 isLoading = false
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
             }
         }
     }
@@ -479,7 +500,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 )
             )
         }
-        AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+        AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
         runInScope {
             isLoading = true
@@ -487,7 +508,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                 processAiTurn(ctx, "[用户取消了危险操作] ${card.dangerousAction ?: card.title}，用户选择不执行。")
             } finally {
                 isLoading = false
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
             }
         }
     }
@@ -531,6 +552,8 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
 
         // 构建一次 System Prompt，后续迭代复用
         val baseSystemPrompt = AiTermuxPrefs.buildFullSystemPrompt(ctx)
+        // 备用在线模式专用：不含训练教训记忆块
+        val baseSystemPromptNoLearned = AiTermuxPrefs.buildFullSystemPrompt(ctx, includeLearnedMemory = false, maxChars = 0)
         // 重试时使用的精简 System Prompt
         val retrySystemPrompt = """
 你刚才的回复违反了 Termux Agent 的输出规范。请重新输出，并遵守以下核心规则：
@@ -545,8 +568,16 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
         for (round in 1..20) {
             if (cancelled) break
 
-            // 决定使用的 System Prompt：重试时用精简版
-            val systemPrompt = if (hallucinationRetryCount > 0) retrySystemPrompt else baseSystemPrompt
+            // 根据用户选择决定使用本地还是在线模型（提前判断，用于选择是否包含教训）
+            val forceLocal = config.providerConfig.provider == "local" && useLocalModel
+            val forceOnline = config.providerConfig.provider == "local" && !useLocalModel
+
+            // 决定使用的 System Prompt：重试时用精简版；在线模式排除训练教训
+            val systemPrompt = when {
+                hallucinationRetryCount > 0 -> retrySystemPrompt
+                forceOnline -> baseSystemPromptNoLearned
+                else -> baseSystemPrompt
+            }
             val apiMsgs = mutableListOf<OpenAiMessage>()
             apiMsgs.add(OpenAiMessage("system", systemPrompt))
             synchronized(messages) {
@@ -577,7 +608,21 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
             var streamError: String? = null
             var wasCancelled = false
 
-            AiApiClient.chatStream(ctx, config.providerConfig, apiMsgs, { cancelled }).collect { chunk ->
+            val providerConfig: AiProviderConfig = if (config.providerConfig.provider == "local" && !useLocalModel) {
+                val fb = AiTermuxPrefs.getFallbackOnlineConfig(ctx)
+                AiProviderConfig(
+                    provider = "custom",
+                    apiKey = fb.apiKey,
+                    apiBaseUrl = fb.baseUrl,
+                    model = fb.model,
+                    temperature = fb.temperature
+                )
+            } else {
+                config.providerConfig
+            }
+
+            AiApiClient.chatStream(ctx, providerConfig, apiMsgs, { cancelled }, 
+                forceLocal = forceLocal, forceOnline = forceOnline).collect { chunk ->
                 when (chunk) {
                     is StreamChunk.Reasoning -> {
                         reasoningText += chunk.delta
@@ -663,7 +708,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
 
 // 流结束后，处理消息
             if (wasCancelled) {
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                 return
             }
 
@@ -677,7 +722,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                         )
                     }
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                 return
             }
 
@@ -695,7 +740,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                         )
                     }
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                 return
             }
 
@@ -711,7 +756,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                         )
                     }
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                 return
             }
 
@@ -752,7 +797,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                             )
                         }
                     }
-                    AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                    AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                     // 继续执行下面的技能解析和执行逻辑，跳过幻觉检测
                     // 不设置 continue，让代码走到下面的正常流程
                 } else {
@@ -773,7 +818,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                             )
                         }
                     }
-                    AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                    AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
                     val shortReason = finalViolations.firstOrNull() ?: "违反输出规范"
                     currentUserText = buildString {
@@ -869,7 +914,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                         )
                     }
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                 // 用简短消息告诉 AI 不要再重复
                 currentUserText = "[系统] 你连续多次输出了相同的技能，请直接回答用户的问题，不要重复执行已完成的操作。"
                 // 重置连续计数，防止立即再次触发
@@ -917,7 +962,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                         )
                     }
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
             }
 
             // 更新消息文本
@@ -931,7 +976,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                     }
                 }
             }
-            AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+            AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
 
             // 清理被拦截的技能集合
             hallucinatedSkillKeys = emptySet()
@@ -967,7 +1012,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                             )
                         }
                     }
-                    AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                    AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                     return
                 }
             }
@@ -1022,7 +1067,7 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
                             )
                         )
                     }
-                    AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                    AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                     needsUserInput = true
                     break
                 }
@@ -1079,14 +1124,14 @@ class AiTermuxViewModel(app: android.app.Application) : AndroidViewModel(app) {
 
                         if (resultCard.skillType == SkillType.ASK_USER) {
                             needsUserInput = true
-                            AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                            AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                             break
                         }
 
                         lastResultText = buildSkillResultText(resultCard, result.message)
                     }
                 }
-                AiTermuxPrefs.saveChatHistory(ctx, messages.toList())
+                AiTermuxPrefs.saveChatHistory(ctx, messages.toOpenAiMessages())
                 withContext(Dispatchers.IO) { kotlinx.coroutines.delay(150) }
             }
 
@@ -1201,6 +1246,22 @@ private fun AiSetupScreen(vm: AiTermuxViewModel, onBack: () -> Unit) {
     var localProgressMsg by remember { mutableStateOf("") }
     var localRefresh by remember { mutableStateOf(0) }
     var localLlamaReady by remember { mutableStateOf(AiLocalModel.isLlamaCppInstalled()) }
+    
+    // ---- 本地引擎状态 ----
+    val settingsScope = rememberCoroutineScope()
+    val localEngineType: MutableState<String> = remember { mutableStateOf(AiTermuxPrefs.getLocalEngineType(ctx)) }
+    
+    // ---- Ollama 状态 ----
+    val ollamaInstalled = remember { mutableStateOf(AiOllamaManager.isOllamaInstalled()) }
+    val ollamaRunning = remember { mutableStateOf(AiOllamaManager.isOllamaRunning()) }
+    val ollamaInstalling = remember { mutableStateOf(false) }
+    val ollamaProgress = remember { mutableStateOf(0f) }
+    val ollamaProgressMsg = remember { mutableStateOf("") }
+    val ollamaModelsList: MutableState<List<String>> = remember { mutableStateOf<List<String>>(AiTermuxPrefs.getInstalledOllamaModels(ctx)) }
+    val selectedOllamaModel: MutableState<String> = remember { mutableStateOf(AiTermuxPrefs.getSelectedOllamaModel(ctx)) }
+    val ollamaPulling = remember { mutableStateOf(false) }
+    val ollamaPullProgress = remember { mutableStateOf(0f) }
+    val ollamaPullMsg = remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) { AiLocalModel.init(ctx) }
     LaunchedEffect(localRefresh) { localLlamaReady = AiLocalModel.isLlamaCppInstalled() }
@@ -1324,6 +1385,8 @@ private fun AiSetupScreen(vm: AiTermuxViewModel, onBack: () -> Unit) {
                     }
                 }
 
+                                // Llama.cpp 模型列表（仅当选择 llama 引擎时显示）
+                if (localEngineType.value == "llama") {
                 LOCAL_MODELS.forEach { entry ->
                     item {
                         val scope = rememberCoroutineScope()
@@ -1361,6 +1424,8 @@ private fun AiSetupScreen(vm: AiTermuxViewModel, onBack: () -> Unit) {
                                                 if (ok) {
                                                     localProgress = 1f
                                                     localProgressMsg = "模型下载完成，已自动配置"
+                                                    // 关键：持久化选中的模型 ID，否则 getSelectedModel() 返回 null → isLocalModelReady()=false → 入口跳回设置页
+                                                    AiLocalModel.setSelectedModelId(entry.id)
                                                     val cfg = AiTermuxConfig(
                                                         providerConfig = AiProviderConfig(
                                                             provider = "local", apiKey = "", apiBaseUrl = "",
@@ -1384,6 +1449,321 @@ private fun AiSetupScreen(vm: AiTermuxViewModel, onBack: () -> Unit) {
                                             text = "下载并配置（约 950MB）",
                                             fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White
                                         )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                }
+
+                // 本地推理引擎选择
+                item { SectionTitle("本地推理引擎") }
+                item {
+                    Card(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Text("选择本地推理引擎", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface)
+                            Spacer(Modifier.height(8.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                FilterChip(
+                                    text = "Llama.cpp",
+                                    selected = localEngineType.value == "llama",
+                                    onClick = {
+                                        localEngineType.value = "llama"
+                                        AiTermuxPrefs.setLocalEngineType(ctx, "llama")
+                                    }
+                                )
+                                FilterChip(
+                                    text = "Ollama",
+                                    selected = localEngineType.value == "ollama",
+                                    onClick = {
+                                        localEngineType.value = "ollama"
+                                        AiTermuxPrefs.setLocalEngineType(ctx, "ollama")
+                                        // 切换到 Ollama 时，自动选择已安装的第一个模型
+                                        // 如果没有已选择的模型，尝试从已安装列表中选择
+                                        if (selectedOllamaModel.value.isBlank()) {
+                                            val installedModels = AiTermuxPrefs.getInstalledOllamaModels(ctx)
+                                            if (installedModels.isNotEmpty()) {
+                                                selectedOllamaModel.value = installedModels.first()
+                                                AiTermuxPrefs.setSelectedOllamaModel(ctx, installedModels.first())
+                                            }
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // Ollama 配置区域
+                if (localEngineType.value == "ollama") {
+                    item { SectionTitle("Ollama 模型") }
+                    
+                    // Ollama 安装状态
+                    item {
+                        // 使用顶层定义的 ollama 状态变量
+                        Card(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Ollama 状态", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface)
+                                    Spacer(Modifier.width(8.dp))
+                                    if (ollamaInstalled.value) {
+                                        Text(
+                                            text = if (ollamaRunning.value) "● 运行中" else "○ 已安装（未启动）",
+                                            fontSize = 12.sp,
+                                            color = if (ollamaRunning.value) Color(0xFF16A34A) else MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                        )
+                                    } else {
+                                        Text(
+                                            text = "○ 未安装",
+                                            fontSize = 12.sp,
+                                            color = Color(0xFFDC2626)
+                                        )
+                                    }
+                                }
+                                
+                                if (ollamaInstalling.value) {
+                                    Spacer(Modifier.height(10.dp))
+                                    LinearProgressIndicator(progress = ollamaProgress.value, modifier = Modifier.fillMaxWidth())
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(ollamaProgressMsg.value, fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                                } else if (!ollamaInstalled.value) {
+                                    Spacer(Modifier.height(10.dp))
+                                    Text(
+                                        text = "Ollama 是一个轻量级本地大模型运行器，支持多种开源模型。点击下方按钮自动安装。",
+                                        fontSize = 12.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                    Button(
+                                        onClick = {
+                                            settingsScope.launch {
+                                                ollamaInstalling.value = true
+                                                ollamaProgress.value = 0f
+                                                ollamaProgressMsg.value = "正在准备 Ollama 安装…"
+                                                val ok = AiOllamaManager.installOllama { p, msg ->
+                                                    ollamaProgress.value = p
+                                                    ollamaProgressMsg.value = msg
+                                                }
+                                                ollamaInstalling.value = false
+                                                ollamaInstalled.value = AiOllamaManager.isOllamaInstalled()
+                                                if (ok) {
+                                                    SnackbarHelper.show(ctx, "Ollama 安装成功", Snackbar.LENGTH_SHORT, null)
+                                                } else {
+                                                    SnackbarHelper.show(ctx, "Ollama 安装失败", Snackbar.LENGTH_LONG, null)
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                        colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.primary)
+                                    ) {
+                                        Text("安装 Ollama", color = Color.White, fontWeight = FontWeight.Bold)
+                                    }
+                                } else {
+                                    Spacer(Modifier.height(10.dp))
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Button(
+                                            onClick = {
+                                                settingsScope.launch {
+                                                    if (ollamaRunning.value) {
+                                                        AiOllamaManager.stopOllamaService()
+                                                        ollamaRunning.value = false
+                                                    } else {
+                                                        val ok = AiOllamaManager.startOllamaService()
+                                                        ollamaRunning.value = ok
+                                                        if (ok) {
+                                                            SnackbarHelper.show(ctx, "Ollama 服务已启动", Snackbar.LENGTH_SHORT, null)
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text(if (ollamaRunning.value) "停止服务" else "启动服务")
+                                        }
+                                        Button(
+                                            onClick = {
+                                                settingsScope.launch {
+                                                        val installedModels = AiOllamaManager.getInstalledModels()
+                                                        AiTermuxPrefs.saveInstalledOllamaModels(ctx, installedModels)
+    SnackbarHelper.show(ctx, "已刷新模型列表", Snackbar.LENGTH_SHORT, null)
+                                                    }
+                                            },
+                                            modifier = Modifier.weight(1f)
+                                        ) {
+                                            Text("刷新列表")
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    // Ollama 模型列表
+                    if (!ollamaInstalled.value) {
+                        item {
+                            Card(
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                            ) {
+                                Column(modifier = Modifier.padding(16.dp)) {
+                                    Text("Ollama 尚未安装", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface)
+                                    Spacer(Modifier.height(6.dp))
+                                    Text(
+                                        text = "Ollama 是一个轻量级本地大模型运行器。请先安装 Ollama，然后下载所需模型。",
+                                        fontSize = 12.sp,
+                                        color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                    )
+                                    Spacer(Modifier.height(10.dp))
+                                    Button(
+                                        onClick = {
+                                            settingsScope.launch {
+                                                ollamaInstalling.value = true
+                                                ollamaProgress.value = 0f
+                                                ollamaProgressMsg.value = "正在准备 Ollama 安装…"
+                                                val ok = AiOllamaManager.installOllama { p, msg ->
+                                                    ollamaProgress.value = p
+                                                    ollamaProgressMsg.value = msg
+                                                }
+                                                ollamaInstalling.value = false
+                                                ollamaInstalled.value = AiOllamaManager.isOllamaInstalled()
+                                                if (ok) {
+                                                    SnackbarHelper.show(ctx, "Ollama 安装成功", Snackbar.LENGTH_SHORT, null)
+                                                } else {
+                                                    SnackbarHelper.show(ctx, "Ollama 安装失败", Snackbar.LENGTH_LONG, null)
+                                                }
+                                            }
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("安装 Ollama")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    
+                    if (ollamaInstalled.value || true) {  // Always show models list
+                        // 使用顶层定义的 ollama 状态变量
+                        
+                        OLLAMA_MODELS.forEach { ollamaEntry ->
+                            item {
+                                Card(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+                                ) {
+                                    Column(modifier = Modifier.padding(16.dp)) {
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Column(modifier = Modifier.weight(1f)) {
+                                                Text(ollamaEntry.displayName, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface)
+                                                Text(ollamaEntry.description, fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                                                Spacer(Modifier.height(4.dp))
+                                                Text(
+                                                    text = ollamaEntry.sizeDescription,
+                                                    fontSize = 11.sp,
+                                                    color = MiuixTheme.colorScheme.onSurfaceVariantSummary
+                                                )
+                                            }
+                                            Box(
+                                                modifier = Modifier
+                                                    .size(24.dp)
+                                                    .clip(CircleShape)
+                                                    .background(
+                                                        if (selectedOllamaModel.value == ollamaEntry.ollamaModelName) 
+                                                            MiuixTheme.colorScheme.primary 
+                                                        else MiuixTheme.colorScheme.surfaceVariant
+                                                    )
+                                                    .clickable {
+                                                        selectedOllamaModel.value = ollamaEntry.ollamaModelName
+                                                        AiTermuxPrefs.setSelectedOllamaModel(ctx, ollamaEntry.ollamaModelName)
+                                                    },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (selectedOllamaModel.value == ollamaEntry.ollamaModelName) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(12.dp)
+                                                            .clip(CircleShape)
+                                                            .background(Color.White)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                        
+                                        val installedList = ollamaModelsList.value
+                                        val isInstalled = installedList.contains(ollamaEntry.ollamaModelName)
+                                        
+                                        if (ollamaPulling.value && selectedOllamaModel.value == ollamaEntry.ollamaModelName) {
+                                            Spacer(Modifier.height(10.dp))
+                                            LinearProgressIndicator(progress = ollamaPullProgress.value, modifier = Modifier.fillMaxWidth())
+                                            Spacer(Modifier.height(6.dp))
+                                            Text(ollamaPullMsg.value, fontSize = 12.sp, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                                        } else if (!isInstalled) {
+                                            Spacer(Modifier.height(10.dp))
+                                            Button(
+                                                onClick = {
+                                                    settingsScope.launch {
+                                                        ollamaPulling.value = true
+                                                        ollamaPullProgress.value = 0f
+                                                        ollamaPullMsg.value = "正在下载 ${ollamaEntry.displayName}…"
+                                                        val ok = AiOllamaManager.pullModel(ollamaEntry.ollamaModelName) { p, msg ->
+                                                            ollamaPullProgress.value = p
+                                                            ollamaPullMsg.value = msg
+                                                        }
+                                                        ollamaPulling.value = false
+                                                        if (ok) {
+                                                            SnackbarHelper.show(ctx, "${ollamaEntry.displayName} 下载完成", Snackbar.LENGTH_SHORT, null)
+                                                            // Update installed models list
+                                                            val updatedList = AiOllamaManager.getInstalledModels()
+                                                            AiTermuxPrefs.saveInstalledOllamaModels(ctx, updatedList)
+                                                        } else {
+                                                            SnackbarHelper.show(ctx, "模型下载失败", Snackbar.LENGTH_LONG, null)
+                                                        }
+                                                    }
+                                                },
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Text("下载模型")
+                                            }
+                                        } else {
+                                            Spacer(Modifier.height(10.dp))
+                                            Row(
+                                                modifier = Modifier.fillMaxWidth(),
+                                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                            ) {
+                                                Text(
+                                                    text = "✓ 已下载",
+                                                    fontSize = 12.sp,
+                                                    color = Color(0xFF16A34A),
+                                                    modifier = Modifier.weight(1f)
+                                                )
+                                                Button(
+                                                    onClick = {
+                                                        settingsScope.launch {
+                                                            val ok = AiOllamaManager.deleteModel(ollamaEntry.ollamaModelName)
+                                                            if (ok) {
+                                                                SnackbarHelper.show(ctx, "模型已删除", Snackbar.LENGTH_SHORT, null)
+                                                                val updatedList = AiOllamaManager.getInstalledModels()
+                                                                AiTermuxPrefs.saveInstalledOllamaModels(ctx, updatedList)
+                                                            }
+                                                        }
+                                                    }
+                                                ) {
+                                                    Text("删除")
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -1640,8 +2020,57 @@ private fun AiChatScreen(vm: AiTermuxViewModel, onBack: () -> Unit) {
         }
     }
 
+    // -------- 首次进入对话页：提示训练本地模型 --------
+    var showFirstTrainHint by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        val cfg = AiTermuxPrefs.getConfig(ctx)
+        if (cfg.providerConfig.provider == "local" && !AiTermuxPrefs.isTrainHintShown(ctx)) {
+            showFirstTrainHint = true
+        }
+    }
+    top.yukonga.miuix.kmp.overlay.OverlayDialog(
+        title = "让本地模型越用越懂 Termux 操作",
+        summary = "检测到您现在使用的是本地模型。可前往设置页 → Termux Agent → 「训练本地模型」进行 System Prompt 蒸馏训练：\n\n• 如果配置了备用在线大模型，将由在线老师全自动出题、批改、评分，并自动把每轮的教训追加到 System Prompt 末尾。\n• 如果没有备用在线大模型，您可以手动打分并给出改进建议，系统还会提供启发式参考评分。",
+        show = showFirstTrainHint,
+        onDismissRequest = { showFirstTrainHint = false; AiTermuxPrefs.markTrainHintShown(ctx) },
+        content = {
+            androidx.compose.foundation.layout.Column {
+                top.yukonga.miuix.kmp.basic.TextButton(
+                    text = "现在去训练（推荐）",
+                    onClick = {
+                        showFirstTrainHint = false
+                        AiTermuxPrefs.markTrainHintShown(ctx)
+                        val it = android.content.Intent(ctx, com.termux.app.activities.AiLocalTrainerActivity::class.java)
+                        ctx.startActivity(it)
+                    },
+                    modifier = androidx.compose.ui.Modifier.fillMaxWidth()
+                )
+                androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(6.dp))
+                top.yukonga.miuix.kmp.basic.TextButton(
+                    text = "稍后再说",
+                    onClick = { showFirstTrainHint = false; AiTermuxPrefs.markTrainHintShown(ctx) },
+                    modifier = androidx.compose.ui.Modifier.fillMaxWidth()
+                )
+            }
+        }
+    )
     LaunchedEffect(vm.messages.size, vm.isLoading) {
         if (vm.messages.isNotEmpty()) listState.animateScrollToItem(vm.messages.size - 1)
+    }
+
+    // 启动本地推理服务（Ollama 或 Llama）
+    LaunchedEffect(vm.config.providerConfig.provider) {
+        if (vm.config.providerConfig.provider == "local") {
+            val engineType = AiTermuxPrefs.getLocalEngineType(ctx)
+            if (engineType == "ollama") {
+                // 启动 Ollama 服务
+                if (AiOllamaManager.isOllamaInstalled() && !AiOllamaManager.isOllamaRunning()) {
+                    android.util.Log.i("AiChatScreen", "Starting Ollama service...")
+                    AiOllamaManager.startOllamaService()
+                }
+            }
+            // llama 引擎由 AiLocalModel 自动管理
+        }
     }
 
     Box {
@@ -1691,6 +2120,34 @@ private fun AiChatScreen(vm: AiTermuxViewModel, onBack: () -> Unit) {
             bottomBar = {
                 Column {
                     HorizontalDivider(color = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE8E8E8))
+                    // 模型切换开关（仅当本地模式且配置了备用在线模型时显示）
+                    if (vm.shouldShowModelSwitch()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp)
+                                .padding(top = 8.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_terminal),
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
+                                tint = if (vm.useLocalModel) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.onSurfaceVariantSummary
+                            )
+                            Text(
+                                text = if (vm.useLocalModel) "本地模型" else "在线模型",
+                                style = TextStyle(fontSize = 13.sp, color = MiuixTheme.colorScheme.onSurface),
+                                modifier = Modifier.weight(1f)
+                            )
+                            Switch(
+                                checked = !vm.useLocalModel,
+                                onCheckedChange = { vm.updateLocalModelSelection(!it) }
+                            )
+                        }
+                        HorizontalDivider(color = if (isDark) Color(0xFF2A2A2A) else Color(0xFFE8E8E8))
+                    }
                     // 选中的附件标签
                     pendingAttachment?.let { (fileName, filePath, sizeB) ->
                         val sizeStr = when {
