@@ -47,6 +47,7 @@
     <string name="language">语言</string>
     <string name="english">English</string>
     <string name="chinese">中文</string>
+    <string name="spanish">西班牙语</string>
 
     <string name="device_model">设备型号</string>
     <string name="android_version">Android 版本</string>
