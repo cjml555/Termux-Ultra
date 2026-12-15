@@ -261,10 +261,17 @@ fun SettingsScreen(
 
     val languageOptions = listOf(
         context.getString(R.string.chinese),
-        context.getString(R.string.english)
+        context.getString(R.string.english),
+        context.getString(R.string.spanish)
     )
     var languageSelectedIndex by remember {
-        mutableStateOf(if (LocaleHelper.isChinese(context)) 0 else 1)
+        mutableStateOf(
+            when {
+                LocaleHelper.isChinese(context) -> 0
+                LocaleHelper.isSpanish(context) -> 2
+                else -> 1
+            }
+        )
     }
 
     val navBarStyleOptions = listOf(
@@ -645,7 +652,7 @@ fun SettingsScreen(
                 )
             }),
         SearchableSetting(sec_appearance, context.getString(R.string.language), context.getString(R.string.language_description),
-            keywords = listOf("语言", "language", "中文", "英文", "locale"),
+            keywords = listOf("语言", "language", "中文", "英文", "locale", "idioma", "español"),
             render = {
                 OverlayDropdownPreference(
                     title = context.getString(R.string.language),
@@ -654,7 +661,13 @@ fun SettingsScreen(
                     selectedIndex = languageSelectedIndex,
                     onSelectedIndexChange = { idx ->
                         languageSelectedIndex = idx
-                        if (idx == 0) LocaleHelper.setChinese(context) else LocaleHelper.setEnglish(context)
+                        if (idx == 0) {
+                            LocaleHelper.setChinese(context)
+                        } else if (idx == 2) {
+                            LocaleHelper.setSpanish(context)
+                        } else {
+                            LocaleHelper.setEnglish(context)
+                        }
                         showRestartPrompt = true
                     },
                     startAction = { SettingIcon(Icons.Rounded.Language, contentDescription = context.getString(R.string.language)) }
@@ -1324,6 +1337,8 @@ fun SettingsScreen(
                                 languageSelectedIndex = idx
                                 if (idx == 0) {
                                     LocaleHelper.setChinese(context)
+                                } else if (idx == 2) {
+                                    LocaleHelper.setSpanish(context)
                                 } else {
                                     LocaleHelper.setEnglish(context)
                                 }
