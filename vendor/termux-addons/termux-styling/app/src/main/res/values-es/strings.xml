@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Termux:Styling</string>
+    <string name="color_prompt">Elegir color</string>
+    <string name="font_prompt">Elegir fuente</string>
+    <string name="writing_failed">No se pudo instalar el archivo:\n\n</string>
+</resources>

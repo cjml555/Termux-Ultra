@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Termux:Tasker</string>
+    <string name="title_tasker_settings">Ajustes de Tasker</string>
+    <string name="plugin_name">Termux</string>
+    <string name="executable_path_hint">Ejecutable (archivo en ~/.termux/tasker/ o ruta absoluta al ejecutable)</string>
+    <string name="arguments_hint">Argumentos</string>
+    <string name="working_directory_path_hint">Ruta del directorio de trabajo</string>
+    <string name="execute_in_terminal">Ejecutar en una sesión de terminal</string>
+    <string name="executable_absolute_path">Ruta absoluta del ejecutable: \"%1$s\"</string>
+    <string name="working_directory_absolute_path">Ruta absoluta del directorio de trabajo: \"%1$s\"</string>
+    <string name="help">Visita https://github.com/termux/termux-tasker para más información sobre el uso del complemento.</string>
+    <string name="unknown_app">(desconocida)</string>
+    <string name="executable_required">Se requiere un ejecutable.</string>
+    <string name="null_or_empty_executable">El ejecutable es nulo o está vacío.</string>
+    <string name="null_or_empty_directory">El directorio es nulo o está vacío.</string>
+    <string name="no_regular_file_found">No se encontró un archivo regular en la ruta.</string>
+    <string name="no_directory_found">No se encontró un directorio en la ruta.</string>
+    <string name="no_readable_file_found">El archivo de la ruta no es legible.</string>
+    <string name="no_executable_file_found">El archivo de la ruta no es un ejecutable.</string>
+    <string name="no_readable_directory_found">El directorio de la ruta no es legible.</string>
+    <string name="no_executable_directory_found">El directorio de la ruta no es ejecutable.</string>
+    <string name="non_regular_file_found">Se encontró un archivo no regular en la ruta.</string>
+    <string name="non_directory_file_found">En la ruta se encontró un archivo que no es un directorio.</string>
+    <string name="directory_creation_failed">No se pudo crear el directorio en la ruta: \"%1$s\"</string>
+    <string name="directory_creation_failed_with_exception">No se pudo crear el directorio en la ruta: \"%1$s\"\nExcepción: %2$s</string>
+    <string name="variable_in_path">(variable detectada)</string>
+    <string name="no_tasker_folder_title">No existe el directorio ~/.termux/tasker/</string>
+    <string name="no_tasker_folder_message">Debes crear un directorio ~/.termux/tasker/ que contenga los scripts a ejecutar.</string>
+    <string name="null_bundle">El bundle es nulo.</string>
+    <string name="log_level_title">Nivel de registro</string>
+    <string name="log_level_off">"Desactivado"</string>
+    <string name="log_level_normal">"Normal"</string>
+    <string name="log_level_debug">"Depuración"</string>
+    <string name="log_level_verbose">"Detallado"</string>
+    <string name="log_level_unknown">"*Desconocido*"</string>
+    <string name="log_level_value">Nivel de registro de Logcat establecido en \"%1$s\" para la app del complemento y todas sus acciones</string>
+    <string name="termux_app_not_installed_or_disabled_warning">La app Termux no está instalada o está deshabilitada. La app del complemento Termux:Tasker la requiere para ejecutar comandos del complemento."</string>
+    <string name="termux_app_prefix_path_inaccessible_warning">El directorio $PREFIX de la app Termux no es accesible para la app del complemento Termux:Tasker. Puede deberse a que no instalaste ni configuraste
+                    la app Termux, o a que la app Termux y la app Termux:Tasker tienen firmas APK diferentes porque lograste instalar ambas apps desde fuentes distintas.
+                    También puede deberse a que el directorio $PREFIX de Termux \"/data/data/com.termux/files/usr\" no existe o no tiene permisos de lectura o ejecución."</string>
+    <string name="plugin_permission_ungranted_warning">A la app %1$s (%2$s) no se le concedió el permiso \"%3$s\", requerido para ejecutar la acción del complemento."</string>
+    <string name="allow_external_apps_ungranted_warning">Las rutas absolutas de ejecutables fuera del directorio ~/.termux/tasker/ requieren que la propiedad allow-external-apps esté establecida en \"true\" en el archivo ~/.termux/termux.properties.</string>
+    <string name="blurb_in_background">%1$s %2$s</string>
+    <string name="blurb_in_terminal">%1$s %2$s\n\n\u2713 Sesión de terminal</string>
+    <string name="twofortyfouram_locale_breadcrumb_format" tools:ignore="UnusedResources">%1$s%2$s%3$s</string>
+    <string name="twofortyfouram_locale_breadcrumb_separator" tools:ignore="UnusedResources">\u0020&gt;\u0020</string>
+    <string name="twofortyfouram_locale_menu_dontsave">Cancelar</string>
+    <string name="twofortyfouram_locale_menu_save">Listo</string>
+</resources>
