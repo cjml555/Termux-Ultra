@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_entries">
+    </string-array>
+    <string-array name="theme_values">
+    </string-array>
+    <string-array name="orientation_entries">
+    </string-array>
+    <string-array name="orientation_values">
+    </string-array>
+    <string-array name="toolbar_alignment_entries">
+    </string-array>
+    <string-array name="toolbar_alignment_values">
+    </string-array>
+    <string-array name="gesture_style_entries">
+    </string-array>
+    <string-array name="gesture_style_values">
+    </string-array>
+    <string-array name="tap2_action_entries">
+    </string-array>
+    <string-array name="tap2_action_values">
+    </string-array>
+    <string-array name="tap3_action_entries">
+    </string-array>
+    <string-array name="tap3_action_values">
+    </string-array>
+    <string-array name="double_tap_action_entries">
+    </string-array>
+    <string-array name="double_tap_action_values">
+    </string-array>
+    <string-array name="long_press_action_entries">
+    </string-array>
+    <string-array name="long_press_action_values">
+    </string-array>
+    <string-array name="swipe1_action_entries">
+    </string-array>
+    <string-array name="swipe1_action_values">
+    </string-array>
+    <string-array name="swipe2_action_entries">
+    </string-array>
+    <string-array name="swipe2_action_values">
+    </string-array>
+    <string-array name="swipe3_action_entries">
+    </string-array>
+    <string-array name="swipe3_action_values">
+    </string-array>
+    <string-array name="double_tap_swipe_action_entries">
+    </string-array>
+    <string-array name="double_tap_swipe_action_values">
+    </string-array>
+    <string-array name="long_press_swipe_action_entries">
+    </string-array>
+    <string-array name="long_press_swipe_action_values">
+    </string-array>
+    <string-array name="mouse_back_action_entries">
+    </string-array>
+    <string-array name="mouse_back_action_values">
+    </string-array>
+    <string-array name="vk_row_count_values">
+    </string-array>
+    <string-array name="profile_editor_gesture_style_labels">
+    </string-array>
+    <string-array name="profile_editor_gesture_style_descriptions">
+    </string-array>
+    <string-array name="profile_editor_gesture_style_values">
+    </string-array>
+    <string-array name="profile_editor_security_labels">
+    </string-array>
+    <string-array name="profile_editor_security_values">
+    </string-array>
+    <string-array name="dummy_array">
+    </string-array>
+</resources>

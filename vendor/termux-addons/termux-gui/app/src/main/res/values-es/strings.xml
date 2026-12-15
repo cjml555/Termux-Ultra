@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Termux:GUI</string>
+    <string name="widget_description">Un widget que puede redimensionarse libremente y cuyo contenido pueden controlar programas de Termux.</string>
+    <string name="widget_id">ID de widget</string>
+    <string name="widget_id_copied">ID de widget copiado al portapapeles</string>
+    <string name="show_widget_id">ID de widget: %1$s</string>
+    <string name="copy_clipboard">Copiar al portapapeles</string>
+    <string name="close">Cerrar</string>
+    <string name="widget_default_text">Usa un programa para completar este widget</string>
+    <string name="overlay_settings">Activa las superposiciones en los permisos de la aplicación.</string>
+    <string name="settings_service">Estos ajustes son para el servicio en primer plano con la notificación y solo se aplican una vez que se reinicie.\nSi quieres aplicarlos ahora, toca el botón para finalizar el servicio. Eso también desconectará todos los programas que estén usando el complemento en este momento.</string>
+    <string name="service_restart">Reiniciar servicio</string>
+    <string name="javascript_dialog_title">Ejecución de Javascript solicitada</string>
+    <string name="javascript_dialog_content">El programa quiere habilitar la ejecución de Javascript en un WebView. Si el programa permite ejecutar Javascript no confiable, se pueden filtrar datos de otros programas que usen el complemento. Actívalo bajo tu propio riesgo. Puedes desactivar este aviso en los ajustes.</string>
+    <string name="javascript_button_allow">permitir Javascript</string>
+    <string name="javascript_button_deny">no permitir Javascript</string>
+</resources>
