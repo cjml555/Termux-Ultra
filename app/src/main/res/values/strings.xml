@@ -2010,4 +2010,110 @@
     <!-- Sixel graphics preview (Issue #401) -->
     <string name="sixel_image_preview">Sixel image preview (tap to dismiss)</string>
 
+
+    <!-- OOBE (en) -->
+    <string name="oobe2_perm_network_title">Network access</string>
+    <string name="oobe2_perm_network_desc">Run commands, download packages, connect remotely</string>
+    <string name="oobe2_perm_storage_title">File storage</string>
+    <string name="oobe2_perm_storage_desc">Access the device storage</string>
+    <string name="oobe2_perm_wake_title">Wake lock</string>
+    <string name="oobe2_perm_wake_desc">Stay awake while running in background</string>
+    <string name="oobe2_perm_vibrate_title">Vibration</string>
+    <string name="oobe2_perm_vibrate_desc">Haptic feedback</string>
+    <string name="oobe2_perm_page_desc">Grant the required permissions so Termux Ultra works properly</string>
+    <string name="oobe2_perm_reading">Reading permission status…</string>
+    <string name="oobe2_perm_read_failed">Could not read the permission status</string>
+    <string name="oobe2_perm_regrant">Grant the permission again and retry</string>
+    <string name="oobe2_perm_none">No permissions to verify</string>
+    <string name="oobe2_perm_grant_all">Grant all</string>
+    <string name="oobe2_license_intro">Read the terms below carefully; continuing means you accept them.</string>
+    <string name="oobe2_license_notice">Before using Termux Ultra you must read and accept our user agreement and privacy policy. We protect your personal information in accordance with the law.</string>
+    <string name="oobe2_license_title">Termux Ultra user licence terms</string>
+    <string name="oobe2_license_last_modified">Last modified: %1$s</string>
+    <string name="oobe2_eula_preamble">Welcome to Termux Ultra (the \"Software\"). Before using it, read the licence terms below carefully. By installing, copying or using the Software you agree to be bound by all of them.</string>
+    <string name="oobe2_eula_sec1">1. Service content</string>
+    <string name="oobe2_eula_s1_body">Termux Ultra is a terminal emulator and Linux environment manager for Android. It provides a command-line terminal, file management, remote connections (SSH/VNC) and package management. The Software integrates the Termux upstream project and several third-party open-source components.</string>
+    <string name="oobe2_eula_sec2">2. Risk notice and disclaimer</string>
+    <string name="oobe2_eula_c1">1. Command execution: the Software lets you run arbitrary command lines, including file operations, network requests and process management. You must assess the safety and legality of what you run yourself. The developers accept no liability for data loss, system damage or other consequences caused by malicious commands, mistakes, or not understanding what a command does.</string>
+    <string name="oobe2_eula_c2">2. File system access: the Software can reach the device file system. Be especially careful when reading, writing, deleting, moving or renaming files. You are responsible for consequences such as deleting important files or overwriting system files.</string>
+    <string name="oobe2_eula_c3">3. Network security: network requests, SSH/VNC remote connections and HTTPS/HTTP traffic are configured and initiated by you. The developers are not liable for man-in-the-middle attacks, password disclosure or data-transmission problems.</string>
+    <string name="oobe2_eula_c4">4. Root/SU privileges: if you run operations that need root, you must understand their inherent risks (including bricking the device, voiding the warranty and security holes). The developers are not responsible for any consequence of root operations.</string>
+    <string name="oobe2_eula_c5">5. Third-party scripts and packages: packages installed through pkg/apt, or shell/Python/other scripts obtained elsewhere, are the responsibility of their provider and of whoever uses them. Review any script of unknown origin thoroughly before running it.</string>
+    <string name="oobe2_eula_c6">6. System modification: changing the system, bootloader, partition table or kernel from the Software is high-risk and may leave the device unable to boot. Such operations are started entirely by you and the developers accept no responsibility for them.</string>
+    <string name="oobe2_eula_c7">7. Data and privacy: the Software itself does not collect your private data. Commands you run, tools you install and connections you configure may involve private information, and looking after that data and privacy is your responsibility.</string>
+    <string name="oobe2_eula_c8">8. Security holes: if you find one, report it to the developers through a legitimate channel. The developers are not liable for damage caused by malicious exploitation, but will do their best to fix reasonable reports.</string>
+    <string name="oobe2_eula_c9">9. AI features: the assistant relies on a language-model service you configure yourself (local or cloud). AI output may be inaccurate, outdated or biased and you must judge its correctness. Any consequence of acting on AI suggestions is yours.</string>
+    <string name="oobe2_eula_c10">10. No guarantee of specific features: differences in Android versions, vendor customisation, hardware and network conditions mean some features may not work on every device. The developers do not guarantee availability of all features everywhere.</string>
+    <string name="oobe2_eula_c11">11. VorteX Guard security engine: VorteX Guard is only an auxiliary risk-warning and blocking tool. Its rules rely on known signatures and heuristics, cannot identify every risk and do not guarantee 100% interception of malicious behaviour. Setting the protection level to \"warn only\" or \"off\", or enabling options such as \"audit root commands only\" or \"custom rules\", lowers protection accordingly and you bear the resulting risk.</string>
+    <string name="oobe2_eula_c12">12. Plugins and third-party extensions: the Software can load third-party plugins. Plugins are developed by their own authors, who are responsible for them; the developers make no warranty about their security, correctness or compliance. Review the source and origin of a plugin before loading it.</string>
+    <string name="oobe2_eula_c13">13. Custom scripts and rules: security rules you import, startup scripts you add and agent prompts are your own responsibility as to legality, safety and effectiveness. The developers are not liable for virtual-machine faults, data corruption or security bypasses caused by them.</string>
+    <string name="oobe2_eula_c14">14. Open-source components: the Software is built on the Termux projects and QEMU, among others, and is bound by their upstream licences. Upstream bugs, security issues and behaviour changes are handled under upstream policy and are outside the developers\' maintenance scope.</string>
+    <string name="oobe2_eula_c15">15. No warranty: to the maximum extent permitted by law, the Software is provided \"as is\", without any express or implied warranty, including merchantability, fitness for a particular purpose and non-infringement.</string>
+    <string name="oobe2_eula_c16">16. Limitation of liability: to the maximum extent permitted by law, the developers and contributors are not liable for indirect, incidental, special, punitive or consequential damage (including data loss, lost profit, business interruption or device damage), even if warned of the possibility.</string>
+    <string name="oobe2_eula_sec3">3. Intellectual property</string>
+    <string name="oobe2_eula_lic1">The Software is released under the GNU General Public License v3.0 (GPL-3.0).</string>
+    <string name="oobe2_eula_lic2">Each bundled component is governed by its own open-source licence.</string>
+    <string name="oobe2_eula_lic3">Under GPL-3.0 you may use, modify and redistribute the source; redistribution must also be under GPL-3.0 and keep the original copyright and licence notices. You may not distribute the Software or modified versions as closed-source, proprietary or commercial without separate written permission.</string>
+    <string name="oobe2_eula_sec4">4. Changes to these terms</string>
+    <string name="oobe2_eula_s4_body">The developers may change these terms at any time. The revised terms take effect with a new version, and continuing to use the Software means you accept them.</string>
+    <string name="oobe2_eula_sec5">5. Governing law</string>
+    <string name="oobe2_eula_s5_body">These terms and any dispute arising from them are governed by the laws of the People\'s Republic of China.</string>
+    <string name="oobe2_gpl_heading">Some bundled components are released under the GNU General Public License v3.0. Below is a summary of the GPL-3.0 key points (not the legal text):</string>
+    <string name="oobe2_gpl_b1">• You may run the program for any purpose.</string>
+    <string name="oobe2_gpl_b2">• You may copy and distribute the original or modified source.</string>
+    <string name="oobe2_gpl_b3">• When distributing, you must give recipients the source, or a written offer to provide it.</string>
+    <string name="oobe2_gpl_b4">• Distributed programs must also be licensed under GPL-3.0.</string>
+    <string name="oobe2_gpl_b5">• You may not add restrictions or technical measures that stop others exercising those rights.</string>
+    <string name="oobe2_gpl_b6">• The software is distributed \"as is\", without express or implied warranty.</string>
+    <string name="oobe2_gpl_full_text">The full GPL-3.0 text is available at https://www.gnu.org/licenses/gpl-3.0.txt</string>
+    <string name="oobe2_install_desc">First install configures the terminal environment. You can download it online or use a local bootstrap package.</string>
+    <string name="oobe2_install_reasons">Possible causes: unstable connection / not enough storage / unsupported device</string>
+    <string name="oobe2_install_timeout_hint">If it times out repeatedly, open the download page below in a browser, fetch the bootstrap for your architecture and choose \"Install from local\".</string>
+    <string name="oobe2_install_downloading">Downloading the terminal runtime…</string>
+    <string name="oobe2_install_downloading_hint">The first start downloads the base environment (about 30 MB); keep the connection up.</string>
+    <string name="oobe2_install_installing">Installing the terminal runtime…</string>
+    <string name="oobe2_install_unzipping">Unpacking and configuring files, please wait</string>
+    <string name="oobe2_install_configuring">Configuring the terminal environment…</string>
+    <string name="oobe2_install_configuring_hint">Please wait; the first install downloads the base environment</string>
+    <string name="oobe2_install_done_title">Configuration complete</string>
+    <string name="oobe2_install_done_desc">The terminal environment was initialised successfully</string>
+    <string name="oobe2_install_prepare_title">Prepare installation</string>
+    <string name="oobe2_install_prepare_local_title">Choose local bootstrap</string>
+    <string name="oobe2_install_prepare_desc">Tap the button below to start downloading and configuring the terminal environment</string>
+    <string name="oobe2_install_prepare_local_desc">Pick a bootstrap zip already downloaded on the device to install it</string>
+    <string name="oobe2_install_exit">Exit</string>
+    <string name="oobe2_install_configuring_short">Configuring…</string>
+    <string name="oobe2_install_read_failed">Read failed</string>
+    <string name="oobe2_install_start_online">Start online install</string>
+    <string name="oobe2_install_start_local">Start local install</string>
+    <string name="oobe2_install_confirm_title">Confirm bootstrap origin</string>
+    <string name="oobe2_install_confirm_body">The SHA-256 of the chosen bootstrap does not match the official release.
+
+If this is a package you modified or one from a third party, make sure you trust its origin first — installing a runtime from an unknown source is a security risk.
+
+Confirm the origin is trustworthy and continue?</string>
+    <string name="oobe2_install_cancel">Cancel</string>
+    <string name="oobe2_install_continue">Continue install</string>
+    <string name="oobe2_install_online">Online install</string>
+    <string name="oobe2_install_online_desc">Download and configure automatically</string>
+    <string name="oobe2_install_local">Install from local</string>
+    <string name="oobe2_install_local_desc">Choose a local bootstrap</string>
+    <string name="oobe2_bootstrap_page_title">Bootstrap download page</string>
+    <string name="oobe2_bootstrap_page_desc">Online install timed out? Download the bootstrap for your architecture here and use \"Install from local\".</string>
+    <string name="oobe2_bootstrap_open_page">Open download page</string>
+    <string name="oobe2_no_file_selected">No file selected</string>
+    <string name="oobe2_select_local_file">Choose local file</string>
+    <string name="oobe2_reselect">Choose again</string>
+    <string name="oobe2_changelog_title">Version changelog</string>
+    <string name="oobe2_changelog_empty">No changelog yet</string>
+    <string name="oobe2_local_no_file">No local bootstrap file selected</string>
+    <string name="oobe2_local_read_error">Could not read the chosen file</string>
+    <string name="oobe2_local_too_big">File too large (over %1$d MB); make sure it is a bootstrap package</string>
+    <string name="oobe2_local_not_zip">That file is not a valid bootstrap package (zip check failed)</string>
+    <string name="oobe2_local_verified">Verified against the official package; ready to install</string>
+    <string name="oobe2_local_signature_mismatch">Signature differs from the official one — confirm the origin</string>
+    <string name="oobe2_local_read_failed_detail">Read failed: %1$s</string>
+    <string name="oobe2_local_trusted">Origin confirmed as trustworthy; ready to install</string>
+
+    <string name="oobe2_local_picker_failed">Could not open the file picker</string>
 </resources>

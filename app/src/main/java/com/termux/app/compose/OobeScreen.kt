@@ -108,11 +108,28 @@ object OobePermissionIds {
 /** 权限项的展示定义：文案属于 UI，granted 由 [permissionStates] 决定，不在此写死。 */
 private data class PermissionEntry(val id: String, val title: String, val desc: String)
 
-private val permissionEntries = listOf(
-    PermissionEntry(OobePermissionIds.NETWORK, "网络访问", "运行命令、下载包、远程连接"),
-    PermissionEntry(OobePermissionIds.FILE_STORAGE, "文件存储", "访问设备存储空间"),
-    PermissionEntry(OobePermissionIds.WAKE_LOCK, "唤醒锁定", "后台运行时保持活跃"),
-    PermissionEntry(OobePermissionIds.VIBRATE, "震动反馈", "触觉反馈")
+@Composable
+private fun permissionEntries(): List<PermissionEntry> = listOf(
+    PermissionEntry(
+        OobePermissionIds.NETWORK,
+        stringResource(R.string.oobe2_perm_network_title),
+        stringResource(R.string.oobe2_perm_network_desc)
+    ),
+    PermissionEntry(
+        OobePermissionIds.FILE_STORAGE,
+        stringResource(R.string.oobe2_perm_storage_title),
+        stringResource(R.string.oobe2_perm_storage_desc)
+    ),
+    PermissionEntry(
+        OobePermissionIds.WAKE_LOCK,
+        stringResource(R.string.oobe2_perm_wake_title),
+        stringResource(R.string.oobe2_perm_wake_desc)
+    ),
+    PermissionEntry(
+        OobePermissionIds.VIBRATE,
+        stringResource(R.string.oobe2_perm_vibrate_title),
+        stringResource(R.string.oobe2_perm_vibrate_desc)
+    )
 )
 
 @Composable
@@ -673,7 +690,7 @@ private fun OobeEulaPage(
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "请仔细阅读以下条款，继续使用即表示您同意受其约束。",
+            text = stringResource(R.string.oobe2_license_intro),
             style = TextStyle(
                 fontSize = KiType.body,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -702,7 +719,7 @@ private fun OobeEulaPage(
                         )
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
-                            text = "在使用 Termux Ultra 前，您必须阅读并同意我们的用户协议和隐私政策。我们将依法保护您的个人信息。",
+                            text = stringResource(R.string.oobe2_license_notice),
                             style = TextStyle(
                                 fontSize = KiType.body,
                                 color = MiuixTheme.colorScheme.onSurface
@@ -715,7 +732,7 @@ private fun OobeEulaPage(
             Spacer(modifier = Modifier.height(20.dp))
 
             Text(
-                text = "Termux Ultra 用户许可条款",
+                text = stringResource(R.string.oobe2_license_title),
                 style = TextStyle(
                     fontSize = KiType.heading,
                     fontWeight = FontWeight.Bold,
@@ -724,7 +741,7 @@ private fun OobeEulaPage(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "最后修改: $eulaLastModified",
+                text = stringResource(R.string.oobe2_license_last_modified, eulaLastModified),
                 style = TextStyle(
                     fontSize = KiType.label,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -779,63 +796,62 @@ private fun OobeEulaPage(
 @Composable
 private fun EulaContent() {
     val lines = listOf(
-        "欢迎使用 Termux Ultra（以下简称“本软件”）。在使用本软件前，请仔细阅读以下许可条款。通过安装、复制或使用本软件，即表示您已同意受本协议各项条款约束。",
-        "",
-        "一、服务内容",
-        "Termux Ultra 是一款基于 Android 平台的终端模拟器及 Linux 环境管理工具，提供命令行终端、文件管理、远程连接（SSH/VNC）、包管理等功能。本软件集成了 Termux 上游项目及多个第三方开源组件。",
-        "",
-        "二、风险提示与免责声明",
-        "",
-        "1. 命令执行风险：本软件允许用户执行任意命令行指令，包括但不限于文件操作、网络请求、进程管理等。用户需自行评估所执行命令的安全性和合法性。因执行恶意命令、误操作或不了解命令含义而导致的数据丢失、系统损坏或其他后果，开发者不承担任何责任。",
-        "",
-        "2. 文件系统访问：本软件可访问设备上的文件系统。用户在进行文件读写、删除、移动、重命名等操作时应格外谨慎。误删重要文件、覆盖系统文件导致设备异常的，责任由用户自行承担。",
-        "",
-        "3. 网络安全：本软件的网络请求、SSH/VNC 远程连接、HTTPS/HTTP 通信由用户自行配置和发起。开发者不对网络中间人攻击、密码泄露、数据传输安全问题承担责任。",
-        "",
-        "4. Root/SU 权限：若用户通过本软件执行需要 Root 权限的操作，应了解相关操作的固有风险（包括但不限于设备变砖、保修失效、安全漏洞）。开发者不对 Root 操作的任何后果负责。",
-        "",
-        "5. 第三方脚本与包：通过 pkg/apt 安装的第三方软件包或从外部获取的 Shell/Python/其他语言脚本，其内容、安全性和合法性由提供者和使用者自行负责。用户在执行任何来源不明的脚本前应进行充分审查。",
-        "",
-        "6. 系统修改：通过本软件执行的任何修改设备系统、引导程序、分区表、内核等操作均属于高风险行为，可能导致设备无法正常启动。这些操作完全由用户主动发起，开发者对此不承担任何责任。",
-        "",
-        "7. 数据与隐私：本软件本身不收集用户隐私数据。但用户通过本软件执行的命令、安装的工具、配置的网络连接可能涉及隐私信息。用户需自行负责管理和保护自己的数据与隐私。",
-        "",
-        "8. 安全漏洞：若您发现本软件存在安全漏洞，请通过合法渠道向开发者报告。开发者不对因漏洞被恶意利用而造成的损失承担责任，但会尽力修复合理报告的问题。",
-        "",
-        "9. AI 功能：本软件集成的 AI 助手功能依赖用户自行配置的大语言模型服务（本地或云端）。AI 输出内容可能不准确、过时或存在偏见，用户需自行判断其正确性。因 AI 建议导致的任何操作后果由用户自行承担。",
-        "",
-        "10. 不保证特定功能：由于 Android 系统版本差异、厂商定制、设备硬件差异、网络环境等因素，本软件的部分功能可能无法在所有设备上正常工作。开发者不保证所有功能在所有设备上的可用性。",
-        "",
-        "11. VorteX Guard 安全引擎：VorteX Guard 仅作为辅助风险提示与拦截工具，其规则基于已知特征与启发式判断，不可能识别所有潜在风险，亦不保证 100% 拦截恶意行为。当您将防护等级设置为「仅提示」「关闭」，或开启「仅审查 Root 命令」「自定义规则」等选项后，安全防护能力会相应降低，由此带来的风险由您自行承担。",
-        "",
-        "12. 插件与第三方扩展：本软件支持加载第三方插件。插件由其作者独立开发并承担责任，开发者不对第三方插件的安全性、正确性、合规性作出担保。您应在加载前自行审查插件来源与代码。",
-        "",
-        "13. 自定义脚本与规则：您导入的自定义安全规则、自定义启动脚本、Agent 提示词等内容，其合法性、安全性、有效性由您自行负责。因上述内容导致的虚拟机异常、数据损坏、安全绕过，开发者不承担责任。",
-        "",
-        "14. 开源组件声明：本软件基于 Termux 相关项目与 QEMU 等开源项目构建，受其上游许可条款约束。上游项目的 bug、安全问题与行为变更，按上游项目的政策处理，不属于本软件开发者的维护范围。",
-        "",
-        "15. 不提供担保：在适用法律允许的最大范围内，本软件按「现状」（AS IS）提供，不附带任何明示或默示担保，包括但不限于对适销性、特定用途适用性、不侵权的默示担保。",
-        "",
-        "16. 责任上限：在适用法律允许的最大范围内，开发者及其贡献者不对任何间接、附带、特殊、惩罚性或后果性损害（包括数据丢失、利润损失、业务中断、设备损坏）承担责任，即便已被告知该等损害的可能性。",
-        "",
-        "三、知识产权",
-        "本软件遵循 GNU General Public License v3.0（GPL-3.0）发布。",
-        "本软件中集成的各组件分别受其各自开源许可协议约束。",
-        "您有权依据 GPL-3.0 的条款使用、修改、再分发本软件源码；但再分发时必须同样以 GPL-3.0 开源，并保留原始版权声明与许可声明。您不得将本软件及其修改版本用于闭源、专有或商业分发目的，除非另行取得书面授权。",
-        "",
-        "四、协议修改",
-        "开发者保留随时修改本协议的权利。修改后的协议将在新版本中生效。继续使用本软件即视为同意修改后的条款。",
-        "",
-        "五、适用法律",
-        "本协议的订立、执行和解释及争议的解决均应适用中华人民共和国法律。"
+        false to stringResource(R.string.oobe2_eula_preamble),
+        false to "",
+        true to stringResource(R.string.oobe2_eula_sec1),
+        false to stringResource(R.string.oobe2_eula_s1_body),
+        false to "",
+        true to stringResource(R.string.oobe2_eula_sec2),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c1),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c2),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c3),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c4),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c5),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c6),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c7),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c8),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c9),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c10),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c11),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c12),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c13),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c14),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c15),
+        false to "",
+        false to stringResource(R.string.oobe2_eula_c16),
+        false to "",
+        true to stringResource(R.string.oobe2_eula_sec3),
+        false to stringResource(R.string.oobe2_eula_lic1),
+        false to stringResource(R.string.oobe2_eula_lic2),
+        false to stringResource(R.string.oobe2_eula_lic3),
+        false to "",
+        true to stringResource(R.string.oobe2_eula_sec4),
+        false to stringResource(R.string.oobe2_eula_s4_body),
+        false to "",
+        true to stringResource(R.string.oobe2_eula_sec5),
+        false to stringResource(R.string.oobe2_eula_s5_body)
     )
     
     Column {
-        for (line in lines) {
+        for ((isHeading, line) in lines) {
             if (line.isEmpty()) {
                 Spacer(modifier = Modifier.height(6.dp))
-            } else if (line.startsWith("一、") || line.startsWith("二、") || line.startsWith("三、") || 
-                       line.startsWith("四、") || line.startsWith("五、")) {
+            } else if (isHeading) {
                 Text(
                     text = line,
                     style = TextStyle(
@@ -862,16 +878,16 @@ private fun EulaContent() {
 @Composable
 private fun Gpl3Summary() {
     val lines = listOf(
-        "本软件包含的部分组件采用 GNU General Public License v3.0 许可发布。以下是 GPL-3.0 的核心要点摘要（非法律条文）：",
+        stringResource(R.string.oobe2_gpl_heading),
         "",
-        "• 您可以以任何目的运行该程序。",
-        "• 您可以复制并分发明程序的原始代码或修改后的代码。",
-        "• 分发时，您必须向接收者提供源代码，或提供书面要约以提供源代码。",
-        "• 分发的程序必须同样采用 GPL-3.0 许可。",
-        "• 分发时不得附加额外的限制或技术手段阻止他人行使上述权利。",
-        "• 本软件按“现状”分发，不附带任何明示或暗示的担保。",
+        stringResource(R.string.oobe2_gpl_b1),
+        stringResource(R.string.oobe2_gpl_b2),
+        stringResource(R.string.oobe2_gpl_b3),
+        stringResource(R.string.oobe2_gpl_b4),
+        stringResource(R.string.oobe2_gpl_b5),
+        stringResource(R.string.oobe2_gpl_b6),
         "",
-        "完整的 GPL-3.0 条款文本可在 https://www.gnu.org/licenses/gpl-3.0.txt 获取。"
+        stringResource(R.string.oobe2_gpl_full_text)
     )
     
     Column {
@@ -979,7 +995,7 @@ private fun OobePermissionPage(
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "授予所需权限以确保 Termux Ultra 正常运行",
+            text = stringResource(R.string.oobe2_perm_page_desc),
             style = TextStyle(
                 fontSize = KiType.body,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -992,7 +1008,7 @@ private fun OobePermissionPage(
         // 权限项列表只在状态加载成功后渲染；加载中/失败/空结果都不显示任何勾选，
         // 避免把「还没查到」画成「已授权」。
         val items: List<PermissionEntry> =
-            if (!isPermissionLoading && !permissionLoadFailed && permissionStates.isNotEmpty()) permissionEntries
+            if (!isPermissionLoading && !permissionLoadFailed && permissionStates.isNotEmpty()) permissionEntries()
             else emptyList()
 
         Box(
@@ -1007,7 +1023,7 @@ private fun OobePermissionPage(
                         CircularProgressIndicator(size = 40.dp)
                         Spacer(modifier = Modifier.height(16.dp))
                         Text(
-                            text = "正在读取权限状态...",
+                            text = stringResource(R.string.oobe2_perm_reading),
                             style = TextStyle(fontSize = KiType.body, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         )
                     }
@@ -1025,19 +1041,19 @@ private fun OobePermissionPage(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "无法读取权限状态",
+                            text = stringResource(R.string.oobe2_perm_read_failed),
                             style = TextStyle(fontSize = KiType.body, fontWeight = FontWeight.Medium, color = MiuixTheme.colorScheme.error)
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "请重新授予权限后再试",
+                            text = stringResource(R.string.oobe2_perm_regrant),
                             style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         )
                     }
                 }
                 items.isEmpty() -> {
                     Text(
-                        text = "暂无可校验的权限项",
+                        text = stringResource(R.string.oobe2_perm_none),
                         style = TextStyle(fontSize = KiType.body, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                     )
                 }
@@ -1098,7 +1114,7 @@ private fun OobePermissionPage(
                 )
             ) {
                 Text(
-                    text = "授权所有",
+                    text = stringResource(R.string.oobe2_perm_grant_all),
                     color = MiuixTheme.colorScheme.onSurface
                 )
             }
@@ -1281,7 +1297,7 @@ private fun OobeInstallPage(
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "首次安装需要配置终端环境，可选择在线下载或使用本地 bootstrap 包",
+            text = stringResource(R.string.oobe2_install_desc),
             style = TextStyle(
                 fontSize = KiType.body,
                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
@@ -1341,7 +1357,7 @@ private fun OobeInstallPage(
                                 Text(text = bootstrapError, style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurface),
                                     maxLines = 6, overflow = TextOverflow.Ellipsis)
                                 Spacer(modifier = Modifier.height(8.dp))
-                                Text(text = "可能原因：网络连接不稳定 / 存储空间不足 / 设备不支持", style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary))
+                                Text(text = stringResource(R.string.oobe2_install_reasons), style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary))
                                 // 在线安装失败（尤其超时）的引导：给出下载页，改用本地安装绕过网络。
                                 if (isOnline) {
                                     Spacer(modifier = Modifier.height(12.dp))
@@ -1354,7 +1370,7 @@ private fun OobeInstallPage(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "若多次超时，可在浏览器打开下方下载页手动下载对应架构的 bootstrap，再选择「从本地安装」。",
+                                            text = stringResource(R.string.oobe2_install_timeout_hint),
                                             style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                                         )
                                     }
@@ -1370,12 +1386,12 @@ private fun OobeInstallPage(
                         CircularProgressIndicator(size = 56.dp)
                         Spacer(modifier = Modifier.height(24.dp))
                         Text(
-                            text = "正在下载终端运行环境...",
+                            text = stringResource(R.string.oobe2_install_downloading),
                             style = TextStyle(fontSize = KiType.heading, fontWeight = FontWeight.Medium, color = MiuixTheme.colorScheme.onSurface)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "首次启动需下载基础运行环境（约 30MB），请保持网络畅通",
+                            text = stringResource(R.string.oobe2_install_downloading_hint),
                             style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         )
                     }
@@ -1387,12 +1403,12 @@ private fun OobeInstallPage(
                         CircularProgressIndicator(size = 56.dp)
                         Spacer(modifier = Modifier.height(24.dp))
                         Text(
-                            text = "正在安装终端运行环境...",
+                            text = stringResource(R.string.oobe2_install_installing),
                             style = TextStyle(fontSize = KiType.heading, fontWeight = FontWeight.Medium, color = MiuixTheme.colorScheme.onSurface)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "正在解压并配置文件，请稍候",
+                            text = stringResource(R.string.oobe2_install_unzipping),
                             style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         )
                     }
@@ -1404,12 +1420,12 @@ private fun OobeInstallPage(
                         CircularProgressIndicator(size = 56.dp)
                         Spacer(modifier = Modifier.height(24.dp))
                         Text(
-                            text = "正在配置终端环境...",
+                            text = stringResource(R.string.oobe2_install_configuring),
                             style = TextStyle(fontSize = KiType.heading, fontWeight = FontWeight.Medium, color = MiuixTheme.colorScheme.onSurface)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "请稍候，首次安装需要下载基础环境",
+                            text = stringResource(R.string.oobe2_install_configuring_hint),
                             style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         )
                     }
@@ -1425,9 +1441,9 @@ private fun OobeInstallPage(
                             MaterialIcon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = Color.White, modifier = Modifier.size(40.dp))
                         }
                         Spacer(modifier = Modifier.height(24.dp))
-                        Text(text = "配置完成", style = TextStyle(fontSize = KiType.readout, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface))
+                        Text(text = stringResource(R.string.oobe2_install_done_title), style = TextStyle(fontSize = KiType.readout, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface))
                         Spacer(modifier = Modifier.height(8.dp))
-                        Text(text = "终端环境已成功初始化", style = TextStyle(fontSize = KiType.body, color = MiuixTheme.colorScheme.onSurfaceVariantSummary))
+                        Text(text = stringResource(R.string.oobe2_install_done_desc), style = TextStyle(fontSize = KiType.body, color = MiuixTheme.colorScheme.onSurfaceVariantSummary))
                     }
                 }
                 else -> {
@@ -1443,13 +1459,13 @@ private fun OobeInstallPage(
                         }
                         Spacer(modifier = Modifier.height(24.dp))
                         Text(
-                            text = if (isOnline) "准备安装" else "选择本地 Bootstrap",
+                            text = if (isOnline) stringResource(R.string.oobe2_install_prepare_title) else stringResource(R.string.oobe2_install_prepare_local_title),
                             style = TextStyle(fontSize = KiType.readout, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = if (isOnline) "点击下方按钮开始下载并配置终端环境"
-                                   else "选择设备上已下载的 bootstrap zip 文件进行安装",
+                            text = if (isOnline) stringResource(R.string.oobe2_install_prepare_desc)
+                                   else stringResource(R.string.oobe2_install_prepare_local_desc),
                             style = TextStyle(fontSize = KiType.body, color = MiuixTheme.colorScheme.onSurfaceVariantSummary),
                             textAlign = TextAlign.Center
                         )
@@ -1473,7 +1489,7 @@ private fun OobeInstallPage(
             bootstrapError != null -> {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(onClick = { onExitApp() }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.error)) {
-                        Text(text = "退出", fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(text = stringResource(R.string.oobe2_install_exit), fontWeight = FontWeight.Bold, color = Color.White)
                     }
                     Button(onClick = { onRetryBootstrap() }, modifier = Modifier.weight(1f)) {
                         Text(text = stringResource(R.string.bootstrap_error_try_again), fontWeight = FontWeight.Bold, color = Color.White)
@@ -1492,14 +1508,14 @@ private fun OobeInstallPage(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Button(onClick = {}, enabled = false, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.primary)) {
-                        Text(text = "正在配置...", fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.6f))
+                        Text(text = stringResource(R.string.oobe2_install_configuring_short), fontWeight = FontWeight.Bold, color = Color.White.copy(alpha = 0.6f))
                     }
                 }
             }
             else -> {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     // 本地方式：文件未就绪时禁用，避免用户点了没有字节可装的空路径。
-                    val canStart = if (isOnline) true else (localZipName != null && localZipState?.startsWith("读取失败") != true)
+                    val canStart = if (isOnline) true else (localZipName != null && localZipState?.startsWith(stringResource(R.string.oobe2_install_read_failed)) != true)
                     Button(
                         onClick = { if (isOnline) onStartBootstrap() else onStartLocalBootstrap() },
                         enabled = canStart,
@@ -1507,7 +1523,7 @@ private fun OobeInstallPage(
                         colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.primary)
                     ) {
                         Text(
-                            text = if (isOnline) "开始在线安装" else "开始本地安装",
+                            text = if (isOnline) stringResource(R.string.oobe2_install_start_online) else stringResource(R.string.oobe2_install_start_local),
                             fontWeight = FontWeight.Bold,
                             color = Color.White
                         )
@@ -1524,15 +1540,15 @@ private fun OobeInstallPage(
             showUntrustedDialog = false
             onDismissUntrustedSource()
         },
-        title = "确认 Bootstrap 来源",
-        summary = "所选 bootstrap 与官方发布包的 SHA-256 校验不一致。\n\n如果这是你自行修改或第三方提供的包，请先确认其来源可信 —— 安装来自未知来源的运行环境存在安全风险。\n\n是否确认来源可信并继续安装？",
+        title = stringResource(R.string.oobe2_install_confirm_title),
+        summary = stringResource(R.string.oobe2_install_confirm_body),
         content = {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 TextButton(
-                    text = "取消",
+                    text = stringResource(R.string.oobe2_install_cancel),
                     onClick = {
                         showUntrustedDialog = false
                         onDismissUntrustedSource()
@@ -1540,7 +1556,7 @@ private fun OobeInstallPage(
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(
-                    text = "继续安装",
+                    text = stringResource(R.string.oobe2_install_continue),
                     onClick = {
                         showUntrustedDialog = false
                         onConfirmUntrustedSource()
@@ -1566,16 +1582,16 @@ private fun InstallModeSelector(
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         InstallModeOption(
-            title = "在线安装",
-            desc = "自动下载并配置",
+            title = stringResource(R.string.oobe2_install_online),
+            desc = stringResource(R.string.oobe2_install_online_desc),
             selected = isOnline,
             enabled = enabled,
             onClick = onSelectOnline,
             modifier = Modifier.weight(1f)
         )
         InstallModeOption(
-            title = "从本地安装",
-            desc = "选择本地 bootstrap",
+            title = stringResource(R.string.oobe2_install_local),
+            desc = stringResource(R.string.oobe2_install_local_desc),
             selected = !isOnline,
             enabled = enabled,
             onClick = onSelectLocal,
@@ -1650,13 +1666,13 @@ private fun DownloadPageHint(url: String, onOpen: () -> Unit) {
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Bootstrap 下载页",
+                    text = stringResource(R.string.oobe2_bootstrap_page_title),
                     style = TextStyle(fontSize = KiType.label, fontWeight = FontWeight.Bold, color = MiuixTheme.colorScheme.onSurface)
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "在线安装超时？可在此手动下载对应架构的 bootstrap，再用「从本地安装」。",
+                text = stringResource(R.string.oobe2_bootstrap_page_desc),
                 style = TextStyle(fontSize = KiType.label, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             )
             Spacer(modifier = Modifier.height(8.dp))
@@ -1671,7 +1687,7 @@ private fun DownloadPageHint(url: String, onOpen: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.surfaceVariant)
             ) {
-                Text(text = "打开下载页", color = MiuixTheme.colorScheme.onSurface)
+                Text(text = stringResource(R.string.oobe2_bootstrap_open_page), color = MiuixTheme.colorScheme.onSurface)
             }
         }
     }
@@ -1700,7 +1716,7 @@ private fun LocalBootstrapPicker(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = fileName ?: "未选择文件",
+                        text = fileName ?: stringResource(R.string.oobe2_no_file_selected),
                         style = TextStyle(
                             fontSize = KiType.body,
                             fontWeight = FontWeight.Medium,
@@ -1727,7 +1743,7 @@ private fun LocalBootstrapPicker(
             modifier = Modifier.fillMaxWidth(),
             colors = ButtonDefaults.buttonColors(color = MiuixTheme.colorScheme.surfaceVariant)
         ) {
-            Text(text = if (fileName == null) "选择本地文件" else "重新选择", color = MiuixTheme.colorScheme.onSurface)
+            Text(text = if (fileName == null) stringResource(R.string.oobe2_select_local_file) else stringResource(R.string.oobe2_reselect), color = MiuixTheme.colorScheme.onSurface)
         }
     }
 }
@@ -1787,7 +1803,7 @@ private fun OobeReleaseNotesPage(
         }
 
         Text(
-            text = "版本更新日志",
+            text = stringResource(R.string.oobe2_changelog_title),
             style = TextStyle(
                 fontSize = KiType.metric,
                 fontWeight = FontWeight.Bold,
@@ -1825,7 +1841,7 @@ private fun OobeReleaseNotesPage(
                     Column(modifier = Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         MaterialIcon(imageVector = Icons.Default.Info, contentDescription = null, tint = MiuixTheme.colorScheme.onSurfaceVariantSummary, modifier = Modifier.size(32.dp))
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(text = "暂无更新日志", style = TextStyle(fontSize = KiType.body, color = MiuixTheme.colorScheme.onSurfaceVariantSummary))
+                        Text(text = stringResource(R.string.oobe2_changelog_empty), style = TextStyle(fontSize = KiType.body, color = MiuixTheme.colorScheme.onSurfaceVariantSummary))
                     }
                 }
             }
@@ -1904,7 +1920,7 @@ private fun OobeCompletePage(
             Spacer(modifier = Modifier.height(36.dp))
 
             Text(
-                text = "配置完成",
+                text = stringResource(R.string.oobe2_install_done_title),
                 style = TextStyle(
                     fontSize = KiType.heading,
                     fontWeight = FontWeight.Medium,
