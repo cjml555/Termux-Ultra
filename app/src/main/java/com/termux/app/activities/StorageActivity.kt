@@ -224,14 +224,14 @@ val glassPage = rememberGlassPageBackdrop()
         topBar = {
             GlassTopAppBar(
                 progressiveBlur = LocalGlassProgressiveBlur.current,
-                title = "存储",
+                title = context.getString(R.string.storage2_title),
                 backdrop = glassPage.backdrop,
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     GlassIconButton(onClick = { onBack() }) {
                         Icon(
                             imageVector = MiuixIcons.Glass.ChevronBackward,
-                            contentDescription = "返回",
+                            contentDescription = context.getString(R.string.storage2_back),
                             tint = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.size(24.dp)
                         )
@@ -267,12 +267,12 @@ val glassPage = rememberGlassPageBackdrop()
                         ) {
                             Column {
                                 Text(
-                                    text = "总占用",
+                                    text = context.getString(R.string.storage2_total_used),
                                     fontSize = 14.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
                                 Text(
-                                    text = if (isScanning) "正在扫描存储..."
+                                    text = if (isScanning) context.getString(R.string.storage2_scanning)
                                     else formatSize(context, accurateUsedBytes),
                                     fontSize = 28.sp,
                                     fontWeight = FontWeight.Bold,
@@ -282,7 +282,7 @@ val glassPage = rememberGlassPageBackdrop()
                             }
                             Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = "设备存储",
+                                    text = context.getString(R.string.storage2_device_storage),
                                     fontSize = 12.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
@@ -294,7 +294,7 @@ val glassPage = rememberGlassPageBackdrop()
                                     modifier = Modifier.padding(top = 2.dp)
                                 )
                                 Text(
-                                    text = "可用空间" + " " +
+                                    text = context.getString(R.string.storage2_free_space) + " " +
                                             formatSize(context, freeBytes.coerceAtLeast(0)),
                                     fontSize = 12.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -321,7 +321,7 @@ val glassPage = rememberGlassPageBackdrop()
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                             Text(
-                                text = "分类占用按文件逻辑大小估算，可能与系统统计存在差异",
+                                text = context.getString(R.string.storage2_estimate_note),
                                 fontSize = 11.sp,
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                                 modifier = Modifier.padding(top = 8.dp)
@@ -332,7 +332,7 @@ val glassPage = rememberGlassPageBackdrop()
             }
 
             // 分类详情
-            item { SmallTitle(text = "分类占用") }
+            item { SmallTitle(text = context.getString(R.string.storage2_by_category)) }
 
             if (isScanning) {
                 item {
@@ -343,7 +343,7 @@ val glassPage = rememberGlassPageBackdrop()
                         contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "正在扫描存储...",
+                            text = context.getString(R.string.storage2_scanning),
                             fontSize = 14.sp,
                             color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                         )
@@ -423,7 +423,7 @@ val glassPage = rememberGlassPageBackdrop()
 
                 // 一键清理
                 if (allCleanableItems.isNotEmpty()) {
-                    item { SmallTitle(text = "可清理项目") }
+                    item { SmallTitle(text = context.getString(R.string.storage2_cleanable)) }
 
                     item {
                         Card(
@@ -446,8 +446,8 @@ val glassPage = rememberGlassPageBackdrop()
 
                                 val selectedCleanable = allCleanableItems.filter { it.path in selectedCleanablePaths }
                                 CheckboxPreference(
-                                    title = "全选",
-                                    summary = "${allCleanableItems.size} 项可选 · ${formatSize(context, totalCleanableBytes)}",
+                                    title = context.getString(R.string.storage2_select_all),
+                                    summary = context.getString(R.string.storage2_selectable, allCleanableItems.size, formatSize(context, totalCleanableBytes)),
                                     checked = selectedCleanable.isNotEmpty() && selectedCleanable.size == allCleanableItems.size,
                                     onCheckedChange = { all ->
                                         selectedCleanablePaths =
@@ -483,7 +483,7 @@ val glassPage = rememberGlassPageBackdrop()
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = "一键清理",
+                                        text = context.getString(R.string.storage2_clean_now),
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White
@@ -506,7 +506,7 @@ val glassPage = rememberGlassPageBackdrop()
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = "暂无清理内容",
+                                    text = context.getString(R.string.storage2_nothing_to_clean),
                                     fontSize = 14.sp,
                                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                 )
@@ -519,7 +519,7 @@ val glassPage = rememberGlassPageBackdrop()
         // 清理确认对话框
         val cleaningItems = allCleanableItems.filter { it.path in selectedCleanablePaths }
         OverlayDialog(
-            title = "确认清理",
+            title = context.getString(R.string.storage2_confirm_clean),
             summary = context.getString(
                 R.string.storage_clean_confirm_summary,
                 cleaningItems.size,
@@ -534,7 +534,7 @@ val glassPage = rememberGlassPageBackdrop()
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "确认清理",
+                            text = context.getString(R.string.storage2_confirm_clean),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -542,7 +542,7 @@ val glassPage = rememberGlassPageBackdrop()
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     TextButton(
-                        text = "取消",
+                        text = context.getString(R.string.storage2_cancel),
                         onClick = { showCleanConfirm = false },
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -552,7 +552,7 @@ val glassPage = rememberGlassPageBackdrop()
 
         // 清理结果对话框
         OverlayDialog(
-            title = "清理结果",
+            title = context.getString(R.string.storage2_clean_result),
             summary = resultMessage,
             show = showResult,
             onDismissRequest = { showResult = false },
@@ -562,7 +562,7 @@ val glassPage = rememberGlassPageBackdrop()
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
-                        text = "确定",
+                        text = context.getString(R.string.storage2_ok),
                         fontWeight = FontWeight.Bold,
                         color = Color.White
                     )
@@ -607,14 +607,14 @@ Modifier.fillMaxSize(),
         topBar = {
             GlassTopAppBar(
                 progressiveBlur = LocalGlassProgressiveBlur.current,
-                title = "本地大模型",
+                title = context.getString(R.string.storage2_local_model),
                 backdrop = glassPage.backdrop,
                 scrollBehavior = scrollBehavior,
                 navigationIcon = {
                     GlassIconButton(onClick = { onBack() }) {
                         Icon(
                             imageVector = MiuixIcons.Glass.ChevronBackward,
-                            contentDescription = "返回",
+                            contentDescription = context.getString(R.string.storage2_back),
                             tint = MiuixTheme.colorScheme.onSurface,
                             modifier = Modifier.size(24.dp)
                         )
@@ -636,23 +636,23 @@ Modifier.fillMaxSize(),
 
             itemDetailCard(
                 icon = R.drawable.ic_computer,
-                title = "模型",
-                summary = selected?.displayName ?: "尚未下载本地大模型"
+                title = context.getString(R.string.storage2_model),
+                summary = selected?.displayName ?: context.getString(R.string.storage2_model_absent)
             )
             itemDetailCard(
                 icon = R.drawable.ic_storage,
-                title = "占用空间",
-                summary = if (installed) formatSize(context, size) else "尚未下载本地大模型"
+                title = context.getString(R.string.storage2_space_used),
+                summary = if (installed) formatSize(context, size) else context.getString(R.string.storage2_model_absent)
             )
             itemDetailCard(
                 icon = R.drawable.ic_folder,
-                title = "存放路径",
+                title = context.getString(R.string.storage2_path),
                 summary = path
             )
             if (dateText.isNotBlank()) {
                 itemDetailCard(
                     icon = R.drawable.ic_download,
-                    title = "下载时间",
+                    title = context.getString(R.string.storage2_downloaded_at),
                     summary = dateText
                 )
             }
@@ -670,7 +670,7 @@ Modifier.fillMaxSize(),
                     )
                 ) {
                     Text(
-                        text = "删除本地大模型",
+                        text = context.getString(R.string.storage2_delete_model),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color(0xFFD32F2F)
@@ -680,8 +680,8 @@ Modifier.fillMaxSize(),
         }
 
         OverlayDialog(
-            title = "删除本地大模型",
-            summary = "将删除已下载的本地大模型文件，并重置 Termux Agent 到未配置状态。确定要删除吗？",
+            title = context.getString(R.string.storage2_delete_model),
+            summary = context.getString(R.string.storage2_delete_model_body),
             show = showDeleteConfirm,
             onDismissRequest = { showDeleteConfirm = false },
             content = {
@@ -700,7 +700,7 @@ Modifier.fillMaxSize(),
                         )
                     ) {
                         Text(
-                            text = "删除本地大模型",
+                            text = context.getString(R.string.storage2_delete_model),
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color(0xFFD32F2F)
@@ -708,7 +708,7 @@ Modifier.fillMaxSize(),
                     }
                     Spacer(Modifier.height(8.dp))
                     TextButton(
-                        text = "取消",
+                        text = context.getString(R.string.storage2_cancel),
                         onClick = { showDeleteConfirm = false },
                         modifier = Modifier.fillMaxWidth()
                     )

@@ -275,8 +275,8 @@ private fun StopConfirmDialogContent(
             showDialog = false
             onDismiss()
         },
-        title = if (isQuitApp) "关闭程序" else "警告",
-        summary = buildStopConfirmSummary(qemuCount, containerRunning),
+        title = if (isQuitApp) context.getString(R.string.alert2_close_app_dialog) else context.getString(R.string.alert2_warning),
+        summary = buildStopConfirmSummary(context, qemuCount, containerRunning),
         content = {
             Row(
                 modifier = Modifier
@@ -286,7 +286,7 @@ private fun StopConfirmDialogContent(
                 horizontalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 TextButton(
-                    text = "否",
+                    text = context.getString(R.string.alert2_no),
                     onClick = guardedOnClick(context, thirdPartyBlocked) {
                         showDialog = false
                         onDismiss()
@@ -294,7 +294,7 @@ private fun StopConfirmDialogContent(
                     modifier = Modifier.weight(1f)
                 )
                 TextButton(
-                    text = "是",
+                    text = context.getString(R.string.alert2_yes),
                     onClick = guardedOnClick(context, thirdPartyBlocked) {
                         showDialog = false
                         onConfirm()
@@ -331,7 +331,7 @@ private fun DisableWarningDialogContent(
             showDialog = false
             onDismiss()
         },
-        title = "调整VorteX Guard Engine模式？",
+        title = context.getString(R.string.alert2_change_mode),
         summary = stringResource(summaryRes),
         content = {
             Column(
@@ -365,7 +365,7 @@ private fun DisableWarningDialogContent(
                         )
                     ) {
                         Text(
-                            text = "取消",
+                            text = context.getString(R.string.alert2_cancel),
                             color = MiuixTheme.colorScheme.onSurface,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium
@@ -396,7 +396,7 @@ private fun DisableWarningDialogContent(
                         )
                     ) {
                         Text(
-                            text = "确认调整",
+                            text = context.getString(R.string.alert2_confirm_change),
                             color = Color.White,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Medium
@@ -408,13 +408,13 @@ private fun DisableWarningDialogContent(
     )
 }
 
-private fun buildStopConfirmSummary(qemuCount: Int, containerRunning: Boolean): String {
+private fun buildStopConfirmSummary(context: Context, qemuCount: Int, containerRunning: Boolean): String {
     return buildString {
-        append("如果这么做，您可能丢失虚拟机/容器内的数据，继续吗？")
+        append(context.getString(R.string.alert2_data_loss))
         if (qemuCount > 0 || containerRunning) {
-            append("\n\n当前检测到：")
-            if (qemuCount > 0) append("\n· 运行中的虚拟机：").append(qemuCount).append(" 台")
-            if (containerRunning) append("\n· proot 容器正在运行")
+            append(context.getString(R.string.alert2_detected_head))
+            if (qemuCount > 0) append(context.getString(R.string.alert2_running_vms)).append(qemuCount).append(context.getString(R.string.alert2_vm_unit))
+            if (containerRunning) append(context.getString(R.string.alert2_proot_running))
         }
     }
 }
@@ -436,8 +436,8 @@ private fun launchBiometricAuth(
         return
     }
 
-    val title = "请验证您的身份以继续"
-    val subtitle = "确认调整"
+    val title = activity.getString(R.string.alert2_verify_identity)
+    val subtitle = activity.getString(R.string.alert2_confirm_change)
 
     activity.startClass2BiometricOrCredentialAuthentication(
         title = title,
@@ -519,7 +519,7 @@ private fun CrashErrorDialogContent(
                     // === 可恢复（非主线程 Exception）===
                     // 每个操作：删 md → 执行操作 → 进程继续跑
                     TextButton(
-                        text = "查看崩溃报告",
+                        text = context.getString(R.string.alert2_view_crash),
                         onClick = guardedOnClick(context, thirdPartyBlocked) {
                             deleteCrashLog()
                             val intent = Intent(context, TermuxCrashReportActivity::class.java)
@@ -531,7 +531,7 @@ private fun CrashErrorDialogContent(
                         modifier = Modifier.fillMaxWidth()
                     )
                     TextButton(
-                        text = "查看日志",
+                        text = context.getString(R.string.alert2_view_logs),
                         onClick = guardedOnClick(context, thirdPartyBlocked) {
                             deleteCrashLog()
                             val intent = Intent(context, LogViewerActivity::class.java)
@@ -543,7 +543,7 @@ private fun CrashErrorDialogContent(
                         modifier = Modifier.fillMaxWidth()
                     )
                     TextButton(
-                        text = "确认",
+                        text = context.getString(R.string.alert2_confirm),
                         onClick = guardedOnClick(context, thirdPartyBlocked) {
                             deleteCrashLog()
                             showDialog = false
@@ -555,9 +555,9 @@ private fun CrashErrorDialogContent(
                 } else if (mainThreadCrashed) {
                     // === 不可恢复 + 主线程崩溃 ===
                     // 主线程挂了 → 查看崩溃报告 / 降级模式 不能选（崩溃就发生在主线程）
-                    // 只有"关闭应用"可选
+                    // 只有getString(R.string.alert2_close_app)可选
                     TextButton(
-                        text = "关闭应用",
+                        text = context.getString(R.string.alert2_close_app),
                         onClick = guardedOnClick(context, thirdPartyBlocked) {
                             deleteCrashLog()
                             showDialog = false
@@ -571,7 +571,7 @@ private fun CrashErrorDialogContent(
                     // === 不可恢复 + 非主线程崩溃 或 native SIGSEGV ===
                     // 三个按钮都可用，每个操作：删 md → 执行操作 → 杀进程
                     TextButton(
-                        text = "查看崩溃报告",
+                        text = context.getString(R.string.alert2_view_crash),
                         onClick = guardedOnClick(context, thirdPartyBlocked) {
                             deleteCrashLog()
                             val intent = Intent(context, TermuxCrashReportActivity::class.java)
@@ -584,7 +584,7 @@ private fun CrashErrorDialogContent(
                         modifier = Modifier.fillMaxWidth()
                     )
                     TextButton(
-                        text = "使用降级模式",
+                        text = context.getString(R.string.alert2_degraded_mode),
                         onClick = guardedOnClick(context, thirdPartyBlocked) {
                             // 写入一次性降级 flag → 下次启动自动消费并进入降级模式
                             FallbackHelper.setOneShotFallbackFlag(context)
@@ -596,7 +596,7 @@ private fun CrashErrorDialogContent(
                         modifier = Modifier.fillMaxWidth()
                     )
                     TextButton(
-                        text = "关闭应用",
+                        text = context.getString(R.string.alert2_close_app),
                         onClick = guardedOnClick(context, thirdPartyBlocked) {
                             deleteCrashLog()
                             showDialog = false
@@ -629,9 +629,9 @@ private fun CrashPostDialogContent(
             showDialog = false
             onDismiss()
         },
-        title = "侦测到已发生错误",
+        title = context.getString(R.string.alert2_error_detected),
         summary = buildString {
-            append("侦测到上次运行时发生了错误和崩溃，以下是崩溃详情。")
+            append(context.getString(R.string.alert2_crash_details))
             if (errorMessage.isNotBlank()) {
                 append("\n\n")
                 append(errorMessage)
@@ -646,7 +646,7 @@ private fun CrashPostDialogContent(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 TextButton(
-                    text = "查看崩溃报告",
+                    text = context.getString(R.string.alert2_view_crash),
                     onClick = guardedOnClick(context, thirdPartyBlocked) {
                         // 用原生 ReportActivity.newInstance 传真实崩溃数据
                         try {
@@ -654,7 +654,7 @@ private fun CrashPostDialogContent(
                             val reportInfo = com.termux.shared.models.ReportInfo(
                                 userActionName,                                                          // userAction
                                 "CrashPostDialog",                                                       // sender
-                                "崩溃报告"                           // reportTitle
+                                context.getString(R.string.alert2_crash_report)                           // reportTitle
                             )
                             reportInfo.reportString = if (fullCrashReport.isNotBlank()) fullCrashReport else errorMessage
                             reportInfo.reportStringSuffix = "\n\n" + com.termux.shared.termux.TermuxUtils.getReportIssueMarkdownString(context)
@@ -670,7 +670,7 @@ private fun CrashPostDialogContent(
                     modifier = Modifier.fillMaxWidth()
                 )
                 TextButton(
-                    text = "查看日志",
+                    text = context.getString(R.string.alert2_view_logs),
                     onClick = guardedOnClick(context, thirdPartyBlocked) {
                         val intent = Intent(context, LogViewerActivity::class.java)
                         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -681,7 +681,7 @@ private fun CrashPostDialogContent(
                     modifier = Modifier.fillMaxWidth()
                 )
                 TextButton(
-                    text = "确认",
+                    text = context.getString(R.string.alert2_confirm),
                     onClick = guardedOnClick(context, thirdPartyBlocked) {
                         showDialog = false
                         onDismiss()
