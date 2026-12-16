@@ -94,7 +94,7 @@ android {
         // ⚠️ AGP 9.x 的 resConfigs 按「完整限定符」匹配，"zh" 只匹配 values-zh，
         //    不会带上 values-zh-rCN —— 必须把 zh-rCN 显式列出，否则整个中文目录被
         //    过滤掉，应用在任何 locale 下都只会显示英文（PR #128 引入的回归，实测）。
-        resConfigs "en", "zh", "zh-rCN"
+        resConfigs "en", "zh", "zh-rCN", "es"
 
         manifestPlaceholders.TERMUX_PACKAGE_NAME = "com.termux"
         manifestPlaceholders.TERMUX_APP_NAME = "Termux Ultra"
