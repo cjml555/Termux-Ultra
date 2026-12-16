@@ -104,10 +104,10 @@ jobs:
     timeout-minutes: 60
     env:
       # 仅本作业可见（见文件头的说明）：preflight / upload 作业拿不到签名材料。
-      JKS_BASE64: ${{ secrets.JKS_BASE64 }}
-      KI_TERMINAL_STORE_PASSWORD: ${{ secrets.KI_TERMINAL_STORE_PASSWORD }}
-      KI_TERMINAL_KEY_PASSWORD: ${{ secrets.KI_TERMINAL_KEY_PASSWORD }}
-      KI_TERMINAL_KEY_ALIAS: ${{ secrets.KI_TERMINAL_KEY_ALIAS }}
+      JKS_BASE64: ${{ secrets.RELEASE_JKS_BASE64 }}
+      KI_TERMINAL_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      KI_TERMINAL_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+      KI_TERMINAL_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
     strategy:
       # 某一架构编译失败时不取消其它架构：能一眼区分「某架构特有问题」
       # 还是「全架构共性问题」。
@@ -176,10 +176,10 @@ jobs:
     timeout-minutes: 120
     env:
       # 同上：签名材料只注入真正需要它的构建作业。
-      JKS_BASE64: ${{ secrets.JKS_BASE64 }}
-      KI_TERMINAL_STORE_PASSWORD: ${{ secrets.KI_TERMINAL_STORE_PASSWORD }}
-      KI_TERMINAL_KEY_PASSWORD: ${{ secrets.KI_TERMINAL_KEY_PASSWORD }}
-      KI_TERMINAL_KEY_ALIAS: ${{ secrets.KI_TERMINAL_KEY_ALIAS }}
+      JKS_BASE64: ${{ secrets.RELEASE_JKS_BASE64 }}
+      KI_TERMINAL_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+      KI_TERMINAL_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+      KI_TERMINAL_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
     steps:
       - name: 检出 main 主线
         uses: actions/checkout@v7
