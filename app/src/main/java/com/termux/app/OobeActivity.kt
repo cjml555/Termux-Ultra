@@ -269,7 +269,7 @@ class OobeActivity : ComponentActivity() {
         val local = pendingLocalZip
         if (local == null) {
             // 理论上不会进这里（UI 已按 state 禁用按钮），兜底防误触发。
-            bootstrapError = "未选择本地 bootstrap 文件"
+            bootstrapError = getString(R.string.oobe2_local_no_file)
             return
         }
 
@@ -334,7 +334,7 @@ class OobeActivity : ComponentActivity() {
             pickLocalZipLauncher.launch(arrayOf("*/*"))
         } catch (t: Throwable) {
             Log.w(TAG_PERM, "Failed to launch local bootstrap picker", t)
-            localZipState = "无法打开文件选择器"
+            localZipState = getString(R.string.oobe2_local_picker_failed)
         }
     }
 
@@ -350,13 +350,13 @@ class OobeActivity : ComponentActivity() {
             val bytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
             if (bytes == null || bytes.isEmpty()) {
                 localZipName = name
-                localZipState = "无法读取所选文件"
+                localZipState = getString(R.string.oobe2_local_read_error)
                 pendingLocalZip = null
                 return
             }
             if (bytes.size > MAX_LOCAL_ZIP_BYTES) {
                 localZipName = name
-                localZipState = "文件过大（超过 ${MAX_LOCAL_ZIP_BYTES / 1024 / 1024}MB），请确认选择的是 bootstrap 包"
+                localZipState = getString(R.string.oobe2_local_too_big, MAX_LOCAL_ZIP_BYTES / 1024 / 1024)
                 pendingLocalZip = null
                 return
             }
@@ -367,23 +367,23 @@ class OobeActivity : ComponentActivity() {
 
             when {
                 !BootstrapDownloader.isZipMagic(bytes) -> {
-                    localZipState = "该文件不是有效的 bootstrap 包（zip 格式校验失败）"
+                    localZipState = getString(R.string.oobe2_local_not_zip)
                     pendingLocalZip = null
                 }
                 BootstrapDownloader.hasExpectedSha256(bytes, BootstrapDownloader.getArchForAbi()) -> {
-                    localZipState = "已通过官方校验，可以开始安装"
+                    localZipState = getString(R.string.oobe2_local_verified)
                     pendingLocalZip = LocalBootstrap(name, bytes, shaMatches = true)
                 }
                 else -> {
                     // 非官方来源包：本地状态先提示待确认，同时弹窗要求确认来源可信。
-                    localZipState = "签名与官方不一致，待确认来源"
+                    localZipState = getString(R.string.oobe2_local_signature_mismatch)
                     untrustedSourcePrompt = UntrustedSourcePrompt(name, bytes)
                 }
             }
         } catch (t: Throwable) {
             Log.w(TAG_PERM, "Failed to read local bootstrap", t)
             localZipName = name
-            localZipState = "读取失败：${t.message ?: "未知错误"}"
+            localZipState = getString(R.string.oobe2_local_read_failed_detail, t.message ?: "")
             pendingLocalZip = null
         }
     }
@@ -393,7 +393,7 @@ class OobeActivity : ComponentActivity() {
         val prompt = untrustedSourcePrompt ?: return
         untrustedSourcePrompt = null
         pendingLocalZip = LocalBootstrap(prompt.name, prompt.bytes, shaMatches = true)
-        localZipState = "已确认来源可信，可以开始安装"
+        localZipState = getString(R.string.oobe2_local_trusted)
     }
 
     /** 打开 bootstrap 下载页，引导在线安装超时的用户手动取包后走「从本地安装」。 */
