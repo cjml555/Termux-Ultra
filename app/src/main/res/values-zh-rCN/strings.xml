@@ -2034,4 +2034,30 @@
     <string name="oobe2_local_trusted">已确认来源可信，可以开始安装</string>
 
     <string name="oobe2_local_picker_failed">无法打开文件选择器</string>
+
+    <!-- Ajustes -->
+    <string name="settings2_agentpaw_title">AgentPaw 设置</string>
+    <string name="settings2_agentpaw_summary">手机操控 Agent，LLM 沿用 Termux Agent 配置</string>
+    <string name="settings2_preparing_env">正在准备环境</string>
+    <string name="settings2_shutting_sandbox">正在关闭沙盒</string>
+    <string name="settings2_search_hint">搜索设置项</string>
+    <string name="settings2_agent_judge_summary">脚本运行前 Agent 参与判定</string>
+    <string name="settings2_need_vortex_guard">需开启VorteX Guard Engine后可用</string>
+    <string name="settings2_need_agent_model">需先在 Termux Agent 中配置模型</string>
+    <string name="settings2_agent_judge_on">已启用：执行脚本时 Agent 先判定，超时退回本地检测</string>
+    <string name="settings2_off">关闭</string>
+    <string name="settings2_agent_judge_title">Agent 脚本判定</string>
+    <string name="settings2_need_vortex_sandbox">需开启 VorteX 沙箱后可用</string>
+    <string name="settings2_agent_history_title">Agent 判定历史</string>
+    <string name="settings2_no_records">暂无记录</string>
+    <string name="settings2_history_count_judged">共 %1$d 条（仅记录 Agent 实际判定的脚本）</string>
+    <string name="settings2_no_agent_records">暂无 Agent 参与判定的记录</string>
+    <string name="settings2_history_count_recent">共 %1$d 条，仅展示最近判定</string>
+    <string name="settings2_clear_history">清空历史</string>
+    <string name="settings2_clear_not_started"> — 清除未开始</string>
+    <string name="settings2_clear_manual"> — 需手动清除</string>
+    <string name="settings2_no_matches">没有找到匹配的设置项</string>
+    <string name="settings2_dangerous">危险</string>
+    <string name="settings2_safe">安全</string>
+
 </resources>

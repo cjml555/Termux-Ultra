@@ -1021,14 +1021,14 @@ fun SettingsScreen(
                     startAction = { SettingIcon(Icons.Rounded.Dashboard, contentDescription = context.getString(R.string.agent_profiles)) }
                 )
             }),
-        SearchableSetting(sec_ai, "AgentPaw 设置", "手机操控 Agent，LLM 沿用 Termux Agent 配置",
+        SearchableSetting(sec_ai, stringResource(R.string.settings2_agentpaw_title), stringResource(R.string.settings2_agentpaw_summary),
             keywords = listOf("agentpaw", "paw", "手机操控", "自动化", "无障碍"),
             render = {
                 ArrowPreference(
-                    title = "AgentPaw 设置",
-                    summary = "手机操控 Agent，LLM 沿用 Termux Agent 配置",
+                    title = stringResource(R.string.settings2_agentpaw_title),
+                    summary = stringResource(R.string.settings2_agentpaw_summary),
                     onClick = { openAgentPawSettings(context) },
-                    startAction = { SettingIcon(painterResource(R.drawable.ic_agentpaw_settings), contentDescription = "AgentPaw 设置") }
+                    startAction = { SettingIcon(painterResource(R.drawable.ic_agentpaw_settings), contentDescription = stringResource(R.string.settings2_agentpaw_title)) }
                 )
             }),
         SearchableSetting(sec_ai, context.getString(R.string.agent_chat_params), context.getString(R.string.agent_chat_params_desc),
@@ -1126,7 +1126,7 @@ fun SettingsScreen(
                                 modifier = Modifier.padding(end = 16.dp)
                             )
                             Text(
-                                text = if (sandboxBusy == true) "正在准备环境" else "正在关闭沙盒"
+                                text = if (sandboxBusy == true) stringResource(R.string.settings2_preparing_env) else stringResource(R.string.settings2_shutting_sandbox)
                             )
                         }
                     }
@@ -1236,7 +1236,7 @@ fun SettingsScreen(
                                 searchExpanded = it
                                 if (!it) searchQuery = ""
                             },
-                            label = "搜索设置项"
+                            label = stringResource(R.string.settings2_search_hint)
                         )
                     },
                     expanded = searchExpanded,
@@ -1715,11 +1715,11 @@ fun SettingsScreen(
                                 }
                             )
                             ArrowPreference(
-                                title = "AgentPaw 设置",
-                                summary = "手机操控 Agent，LLM 沿用 Termux Agent 配置",
+                                title = stringResource(R.string.settings2_agentpaw_title),
+                                summary = stringResource(R.string.settings2_agentpaw_summary),
                                 onClick = { openAgentPawSettings(context) },
                                 startAction = {
-                                    SettingIcon(painterResource(R.drawable.ic_agentpaw_settings), contentDescription = "AgentPaw 设置")
+                                    SettingIcon(painterResource(R.drawable.ic_agentpaw_settings), contentDescription = stringResource(R.string.settings2_agentpaw_title))
                                 }
                             )
                         }
@@ -1780,12 +1780,12 @@ fun SettingsScreen(
                             )
                         }
                         SwitchPreference(
-                            title = "脚本运行前 Agent 参与判定",
+                            title = stringResource(R.string.settings2_agent_judge_summary),
                             summary = when {
-                                !agentJudgeEnabled -> "需开启VorteX Guard Engine后可用"
-                                !hasAgentCfg -> "需先在 Termux Agent 中配置模型"
-                                agentScriptJudge -> "已启用：执行脚本时 Agent 先判定，超时退回本地检测"
-                                else -> "关闭"
+                                !agentJudgeEnabled -> stringResource(R.string.settings2_need_vortex_guard)
+                                !hasAgentCfg -> stringResource(R.string.settings2_need_agent_model)
+                                agentScriptJudge -> stringResource(R.string.settings2_agent_judge_on)
+                                else -> stringResource(R.string.settings2_off)
                             },
                             checked = agentScriptJudge && agentJudgeEnabled && hasAgentCfg,
                             onCheckedChange = {
@@ -1796,7 +1796,7 @@ fun SettingsScreen(
                             },
                             enabled = agentJudgeEnabled && hasAgentCfg,
                             startAction = {
-                                SettingIcon(Icons.Rounded.SmartToy, contentDescription = "Agent 脚本判定")
+                                SettingIcon(Icons.Rounded.SmartToy, contentDescription = stringResource(R.string.settings2_agent_judge_title))
                             }
                         )
                         // ---------- VorteX 沙箱 ----------
@@ -1845,7 +1845,7 @@ fun SettingsScreen(
                                         modifier = Modifier.padding(end = 16.dp)
                                     )
                                     Text(
-                                        text = if (sandboxBusy == true) "正在准备环境" else "正在关闭沙盒"
+                                        text = if (sandboxBusy == true) stringResource(R.string.settings2_preparing_env) else stringResource(R.string.settings2_shutting_sandbox)
                                     )
                                 }
                             }
@@ -1858,7 +1858,7 @@ fun SettingsScreen(
                             summary = if (sandboxEnabled)
                                 context.getString(R.string.vortex_sandbox_agent_summary)
                             else
-                                "需开启 VorteX 沙箱后可用",
+                                stringResource(R.string.settings2_need_vortex_sandbox),
                             checked = sandboxAgentAuth && sandboxEnabled,
                             enabled = sandboxEnabled,
                             onCheckedChange = {
@@ -1878,31 +1878,31 @@ fun SettingsScreen(
                         }
                         var showAgentHistory by remember { mutableStateOf(false) }
                         ArrowPreference(
-                            title = "Agent 判定历史",
+                            title = stringResource(R.string.settings2_agent_history_title),
                             summary = if (agentHistory.isEmpty()) {
-                                "暂无记录"
+                                stringResource(R.string.settings2_no_records)
                             } else {
-                                "共 ${agentHistory.size} 条（仅记录 Agent 实际判定的脚本）"
+                                stringResource(R.string.settings2_history_count_judged, agentHistory.size)
                             },
                             onClick = { showAgentHistory = true },
                             startAction = {
-                                SettingIcon(Icons.Rounded.Restore, contentDescription = "Agent 判定历史")
+                                SettingIcon(Icons.Rounded.Restore, contentDescription = stringResource(R.string.settings2_agent_history_title))
                             }
                         )
                         // ---------- Agent 判定历史 dialog ----------
                         OverlayDialog(
-                            title = "Agent 判定历史",
+                            title = stringResource(R.string.settings2_agent_history_title),
                             summary = if (agentHistory.isEmpty()) {
-                                "暂无 Agent 参与判定的记录"
+                                stringResource(R.string.settings2_no_agent_records)
                             } else {
-                                "共 ${agentHistory.size} 条，仅展示最近判定"
+                                stringResource(R.string.settings2_history_count_recent, agentHistory.size)
                             },
                             show = showAgentHistory,
                             onDismissRequest = { showAgentHistory = false },
                             content = {
                                 if (agentHistory.isEmpty()) {
                                     Text(
-                                        text = "暂无记录",
+                                        text = stringResource(R.string.settings2_no_records),
                                         modifier = Modifier.padding(vertical = 16.dp),
                                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                                     )
@@ -1918,7 +1918,7 @@ fun SettingsScreen(
                                     }
                                     Spacer(Modifier.height(12.dp))
                                     TextButton(
-                                        text = "清空历史",
+                                        text = stringResource(R.string.settings2_clear_history),
                                         onClick = {
                                             com.termux.app.compose.AgentScriptJudge.clearHistory(context)
                                             agentHistory = emptyList()
@@ -2006,8 +2006,8 @@ fun SettingsScreen(
                                 null -> if (resetEnvStep == RuntimeEnvironmentResetter.Step.DONE)
                                     context.getString(R.string.reset_runtime_env_success_title)
                                     else context.getString(R.string.reset_runtime_env_title)
-                                0 -> context.getString(R.string.reset_runtime_env_title) + " — 清除未开始"
-                                1 -> context.getString(R.string.reset_runtime_env_title) + " — 需手动清除"
+                                0 -> context.getString(R.string.reset_runtime_env_title) + stringResource(R.string.settings2_clear_not_started)
+                                1 -> context.getString(R.string.reset_runtime_env_title) + stringResource(R.string.settings2_clear_manual)
                                 else -> context.getString(R.string.reset_runtime_env_title)
                             },
                             summary = when (resetEnvFailMode) {
@@ -2116,7 +2116,7 @@ fun SettingsScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "没有找到匹配的设置项",
+                                text = stringResource(R.string.settings2_no_matches),
                                 color = MiuixTheme.colorScheme.onSurfaceVariantSummary
                             )
                         }
@@ -2410,7 +2410,7 @@ private fun AgentHistoryItem(entry: com.termux.app.compose.AgentScriptJudge.Judg
             KiStatusDot(color = kiStatusColor(if (isDanger) KiStatus.Danger else KiStatus.Success))
             Spacer(Modifier.width(KiSpace.sm))
             Text(
-                text = if (isDanger) "危险" else "安全",
+                text = if (isDanger) stringResource(R.string.settings2_dangerous) else stringResource(R.string.settings2_safe),
                 color = kiStatusColor(if (isDanger) KiStatus.Danger else KiStatus.Success),
                 fontSize = KiType.label,
                 fontWeight = FontWeight.Medium

@@ -2116,4 +2116,30 @@ Confirm the origin is trustworthy and continue?</string>
     <string name="oobe2_local_trusted">Origin confirmed as trustworthy; ready to install</string>
 
     <string name="oobe2_local_picker_failed">Could not open the file picker</string>
+
+    <!-- Ajustes -->
+    <string name="settings2_agentpaw_title">AgentPaw settings</string>
+    <string name="settings2_agentpaw_summary">Control the Agent from the phone; the LLM reuses the Termux Agent configuration</string>
+    <string name="settings2_preparing_env">Preparing the environment</string>
+    <string name="settings2_shutting_sandbox">Closing the sandbox</string>
+    <string name="settings2_search_hint">Search settings</string>
+    <string name="settings2_agent_judge_summary">The Agent judges scripts before they run</string>
+    <string name="settings2_need_vortex_guard">Requires the VorteX Guard Engine to be on</string>
+    <string name="settings2_need_agent_model">Configure a model in Termux Agent first</string>
+    <string name="settings2_agent_judge_on">On: the Agent judges a script first; if it times out, local detection takes over</string>
+    <string name="settings2_off">Off</string>
+    <string name="settings2_agent_judge_title">Agent script judgement</string>
+    <string name="settings2_need_vortex_sandbox">Requires the VorteX sandbox to be on</string>
+    <string name="settings2_agent_history_title">Agent judgement history</string>
+    <string name="settings2_no_records">No records yet</string>
+    <string name="settings2_history_count_judged">%1$d entries (only scripts the Agent actually judged)</string>
+    <string name="settings2_no_agent_records">No scripts judged by the Agent yet</string>
+    <string name="settings2_history_count_recent">%1$d entries; only the most recent are shown</string>
+    <string name="settings2_clear_history">Clear history</string>
+    <string name="settings2_clear_not_started"> — clearing did not start</string>
+    <string name="settings2_clear_manual"> — must be cleared by hand</string>
+    <string name="settings2_no_matches">No matching settings found</string>
+    <string name="settings2_dangerous">Dangerous</string>
+    <string name="settings2_safe">Safe</string>
+
 </resources>

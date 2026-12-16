@@ -1912,4 +1912,30 @@ Si es un paquete que modificaste tú o viene de un tercero, confirma antes que s
     <string name="oobe2_local_trusted">Origen confirmado como fiable; listo para instalar</string>
 
     <string name="oobe2_local_picker_failed">No se pudo abrir el selector de archivos</string>
+
+    <!-- Ajustes -->
+    <string name="settings2_agentpaw_title">Ajustes de AgentPaw</string>
+    <string name="settings2_agentpaw_summary">Controla el Agent desde el teléfono; el LLM reutiliza la configuración de Termux Agent</string>
+    <string name="settings2_preparing_env">Preparando el entorno</string>
+    <string name="settings2_shutting_sandbox">Cerrando el sandbox</string>
+    <string name="settings2_search_hint">Buscar ajustes</string>
+    <string name="settings2_agent_judge_summary">El Agent evalúa los scripts antes de ejecutarlos</string>
+    <string name="settings2_need_vortex_guard">Requiere activar VorteX Guard Engine</string>
+    <string name="settings2_need_agent_model">Configura antes un modelo en Termux Agent</string>
+    <string name="settings2_agent_judge_on">Activado: el Agent evalúa primero el script; si agota el tiempo, actúa la detección local</string>
+    <string name="settings2_off">Desactivado</string>
+    <string name="settings2_agent_judge_title">Evaluación de scripts por el Agent</string>
+    <string name="settings2_need_vortex_sandbox">Requiere activar el sandbox de VorteX</string>
+    <string name="settings2_agent_history_title">Historial de evaluaciones del Agent</string>
+    <string name="settings2_no_records">Sin registros todavía</string>
+    <string name="settings2_history_count_judged">%1$d entradas (solo los scripts que el Agent evaluó de verdad)</string>
+    <string name="settings2_no_agent_records">Todavía no hay scripts evaluados por el Agent</string>
+    <string name="settings2_history_count_recent">%1$d entradas; solo se muestran las más recientes</string>
+    <string name="settings2_clear_history">Vaciar historial</string>
+    <string name="settings2_clear_not_started"> — la limpieza no llegó a empezar</string>
+    <string name="settings2_clear_manual"> — hay que limpiarlo a mano</string>
+    <string name="settings2_no_matches">No se encontraron ajustes coincidentes</string>
+    <string name="settings2_dangerous">Peligroso</string>
+    <string name="settings2_safe">Seguro</string>
+
 </resources>
